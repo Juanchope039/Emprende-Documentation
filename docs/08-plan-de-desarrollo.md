@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [11.6.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/08-plan-de-desarrollo.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Plan](INDICE.md#etiqueta-plan) · [Paralelo](INDICE.md#etiqueta-paralelo) |
+| [11.6.1](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/08-plan-de-desarrollo.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Plan](INDICE.md#etiqueta-plan) · [Paralelo](INDICE.md#etiqueta-paralelo) |
 
 **El plan se organiza por repositorios y dependencias, no por personas.** Cada tarea dice dónde
 vive —API, Base, Front, Contrato o Decisión— y de qué depende. De esas dos columnas sale lo demás,
@@ -1014,7 +1014,7 @@ aceptación de los ADR que ya están, no decisiones nuevas:
 | S12-V05 | El ajuste sobrevive a cerrar sesión y sigue a la persona en otro equipo | 12.3 | Alta |
 | S12-V06 | Dos dispositivos que cambian el mismo ajuste: gana el último | 12.3 | Media |
 | S12-V07 | Sin señal y al volver: el desplegable con la caché, la cola y la validación de lo elegido | 12.4 | Alta |
-| S12-V08 | El contrato 0.38.0 contra la API que corre: [C-04](12-pruebas-y-calidad.md#c-04) y una prueba [T-02](12-pruebas-y-calidad.md#t-02) por ruta | 12.3 | Alta |
+| S12-V08 | El contrato 0.38.1 contra la API que corre: [C-04](12-pruebas-y-calidad.md#c-04) y una prueba [T-02](12-pruebas-y-calidad.md#t-02) por ruta | 12.3 | Alta |
 
 ---
 
