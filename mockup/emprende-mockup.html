@@ -723,6 +723,26 @@ tbody tr.bit-foco,tbody tr.bit-foco:hover{background:var(--accent-soft)}
 .interruptor[aria-checked="true"]{background:var(--warn-soft); border-color:var(--warn); color:var(--warn)}
 .interruptor[aria-checked="true"] .luz{background:var(--warn); border-color:var(--warn)}
 
+/* Una lista que crece se busca escribiendo (ADR-080, 10 §3.4). El cuadro va en el sitio del
+   desplegable, con la lupa a la izquierda y como máximo 20 resultados debajo. El desplegable se
+   queda escondido: es el mismo valor, y es a lo que vuelve el campo sin señal. */
+.buscador{position:relative}
+.buscador input{
+  font:inherit; font-size:.85rem; width:100%; min-width:0; color:var(--text); background:var(--surface);
+  border:1px solid var(--line); border-radius:7px; padding:8px 10px 8px 30px; -webkit-appearance:none;
+}
+.buscador input:focus{border-color:var(--accent); outline:none; box-shadow:0 0 0 2px var(--accent-soft)}
+.buscador .lupa{position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted)}
+.buscador-lista{
+  position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; margin:0; padding:4px;
+  list-style:none; background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:8px; box-shadow:var(--shadow); max-height:280px; overflow-y:auto;
+}
+.buscador-lista li{padding:7px 9px; border-radius:6px; cursor:pointer; font-size:.85rem}
+.buscador-lista li[aria-selected="true"], .buscador-lista li:hover{background:var(--surface-2)}
+.buscador-lista li.mas, .buscador-ayuda{color:var(--muted); font-size:.76rem; cursor:default}
+.buscador-ayuda{margin-top:4px}
+
 /* Importar el histórico (tarea 8.10). El mapeo es una rejilla de dos columnas que en el celular
    se vuelve una: la etiqueta encima de su <select>, como cualquier campo. */
 .imp-mapeo{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px 14px; align-items:center}
@@ -1027,6 +1047,10 @@ tbody tr.fila-detalle:hover{background:none}
           <button type="button" role="menuitemcheckbox" id="sw-vista-ope" class="sw" aria-checked="false" hidden>
             Ver como Operación<span class="luz" aria-hidden="true"></span>
           </button>
+          <!-- Lo personal de cada quien (ADR-081, 10 §5.3). No es «Configuración», que es de Gerencia
+               y de todo el emprendimiento: estos ajustes son de la persona y solo ella los cambia. -->
+          <button type="button" role="menuitem" id="btn-mis-ajustes"
+                  aria-haspopup="dialog" aria-controls="ajustes-panel">Mis ajustes</button>
           <button type="button" role="menuitem" id="btn-cambiar-clave">Cambiar mi contraseña</button>
           <button type="button" role="menuitem" id="tema">Modo claro</button>
           <!-- Sin data-ger: la ve todo el mundo. Quien reporta el fallo suele ser Operación,
@@ -1035,6 +1059,25 @@ tbody tr.fila-detalle:hover{background:none}
                   aria-haspopup="dialog" aria-controls="acerca-panel">Acerca de</button>
           <hr class="sep">
           <button type="button" role="menuitem" class="salir" id="btn-salir">Cerrar sesión</button>
+        </div>
+
+        <div class="acerca" id="ajustes-panel" role="dialog" tabindex="-1"
+             aria-labelledby="ajustes-titulo" hidden>
+          <div class="acerca-head">
+            <h2 class="grow" id="ajustes-titulo">Mis ajustes</h2>
+            <span class="eyebrow">Solo para ti</span>
+          </div>
+          <!-- La lista, la etiqueta y la descripción las manda la API con
+               POST /api/v0/consultas/mis-ajustes; el front no conoce ninguna clave. -->
+          <button type="button" class="interruptor" id="aj-busqueda-rapida" role="switch"
+                  aria-checked="true" style="margin-left:0">
+            <span class="luz" aria-hidden="true"></span>Búsqueda rápida
+          </button>
+          <p class="porque">Con dos palabras o más basta el comienzo de cada una: «c g» encuentra a
+          Carlos Garzón. Apagada, sigue el buscador de una sola palabra desde 3 letras.</p>
+          <p class="porque">Se guarda en tu cuenta, no en este equipo: te sigue en cualquier
+          computador, y nadie más la ve ni la cambia.</p>
+          <div class="campo"><button type="button" class="ghost" id="aj-cerrar">Cerrar</button></div>
         </div>
 
         <div class="acerca" id="acerca-panel" role="dialog" tabindex="-1"
@@ -1310,7 +1353,15 @@ tbody tr.fila-detalle:hover{background:none}
             </div>
             <div class="campos-form">
               <div class="campo"><label for="n-cliente" class="req">Cliente<span class="solo-lectores">, obligatorio</span></label>
-                <select id="n-cliente"></select></div>
+                <div class="buscador">
+                  <span class="lupa" aria-hidden="true">⌕</span>
+                  <input type="search" id="n-cliente-buscar" autocomplete="off" role="combobox"
+                         aria-expanded="false" aria-controls="n-cliente-lista" aria-describedby="n-cliente-ayuda"
+                         placeholder="Escribe el nombre: «c g» o «ca gar»">
+                  <ul class="buscador-lista" id="n-cliente-lista" role="listbox" hidden></ul>
+                </div>
+                <div class="buscador-ayuda" id="n-cliente-ayuda" aria-live="polite"></div>
+                <select id="n-cliente" hidden></select></div>
               <div class="campo"><label for="n-fecha">Fecha de entrega</label>
                 <input type="date" id="n-fecha" value="2026-10-15"></div>
             </div>
@@ -3159,6 +3210,127 @@ function pintarAmbiente(){
   if (amb) amb.textContent = a.nom;
 }
 
+/* ---------- buscar escribiendo (ADR-080) y «Mis ajustes» (ADR-081) ---------- */
+/* En la app esto lo decide la API: el mockup la imita para que se vea cómo responde. Recorta
+   los bordes, cuenta varios espacios como uno y dice el modo; el front de verdad solo aplica el
+   mínimo que le llega en el descriptor y pinta lo que vuelva. */
+var busquedaRapida = true;
+
+function sinTildes(t){
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function buscarEn(lista, texto){
+  var t = sinTildes(texto).trim().replace(/\s+/g, ' ');
+  var palabras = t ? t.split(' ') : [];
+  var modo = null;
+  if (t.length >= 3 && palabras.length >= 2 && busquedaRapida) modo = 'rapido';
+  else if (palabras.length >= 1 && palabras[0].length >= 3) modo = 'simple';
+  if (!modo) return {modo:null, resultados:[], hayMas:false};
+  var halla = lista.filter(function(x){
+    var n = sinTildes(x.nombre);
+    var del = n.split(/\s+/);
+    if (modo === 'rapido') return palabras.every(function(p){
+      return del.some(function(w){ return w.indexOf(p) === 0; });
+    });
+    if (palabras.length === 1) return del.some(function(w){ return w.indexOf(t) === 0; });
+    return n.indexOf(t) === 0;   /* apagado y con varias palabras: el texto entero, desde el comienzo */
+  });
+  halla.sort(function(a, b){
+    var ea = sinTildes(a.nombre).indexOf(palabras[0]) === 0 ? 0 : 1;
+    var eb = sinTildes(b.nombre).indexOf(palabras[0]) === 0 ? 0 : 1;
+    return ea - eb || a.nombre.localeCompare(b.nombre, 'es');
+  });
+  return {modo:modo, resultados:halla.slice(0, 20), hayMas:halla.length > 20};
+}
+
+(function(){
+  var caja  = document.getElementById('n-cliente-buscar');
+  var lista = document.getElementById('n-cliente-lista');
+  var ayuda = document.getElementById('n-cliente-ayuda');
+  var sel   = document.getElementById('n-cliente');
+  if (!caja || !lista || !sel) return;
+  var espera = null;
+
+  function cerrar(){ lista.hidden = true; caja.setAttribute('aria-expanded', 'false'); }
+
+  function elegir(id, nombre){
+    sel.value = id;
+    sel.dispatchEvent(new Event('change'));
+    caja.value = nombre;
+    ayuda.textContent = '';
+    cerrar();
+  }
+
+  function pintar(){
+    var r = buscarEn(clientesVigentes(), caja.value);
+    if (!r.modo){
+      cerrar();
+      ayuda.textContent = caja.value.trim() ? 'Escribe un poco más.' : '';
+      return;
+    }
+    ayuda.textContent = r.modo === 'rapido' ? 'Filtrado rápido: el comienzo de cada palabra.' : '';
+    lista.innerHTML = r.resultados.map(function(c){
+      return '<li role="option" data-id="' + c.id + '">' + enTexto(c.nombre) + '</li>';
+    }).join('') +
+      (r.resultados.length ? '' : '<li class="mas" aria-disabled="true">Nadie se llama así.</li>') +
+      (r.hayMas ? '<li class="mas" aria-disabled="true">Hay más: sigue escribiendo</li>' : '') +
+      '<li role="option" data-id="__nuevo">+ Cliente nuevo…</li>';
+    lista.hidden = false;
+    caja.setAttribute('aria-expanded', 'true');
+  }
+
+  /* 300 ms después de la última tecla: con cada tecla, «carlos» serían seis preguntas. */
+  caja.addEventListener('input', function(){
+    clearTimeout(espera);
+    espera = setTimeout(pintar, 300);
+  });
+  lista.addEventListener('click', function(e){
+    var li = e.target.closest('li[data-id]');
+    if (!li) return;
+    elegir(li.getAttribute('data-id'), li.getAttribute('data-id') === '__nuevo' ? '' : li.textContent);
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest || !e.target.closest('.buscador')) cerrar();
+  });
+})();
+
+function ajustesAbierto(){
+  var p = $('#ajustes-panel');
+  return !!(p && !p.hidden);
+}
+function mostrarAjustes(abierto){
+  var p = $('#ajustes-panel');
+  if (!p) return;
+  p.hidden = !abierto;
+  if (!abierto) return;
+  $('#aj-busqueda-rapida').setAttribute('aria-checked', busquedaRapida ? 'true' : 'false');
+  encajarAcerca(p);
+  p.focus();
+}
+$('#btn-mis-ajustes').addEventListener('click', function(){
+  mostrarAcerca(false);
+  mostrarAjustes(true);
+});
+/* En la app es PUT /api/v0/sesiones/actual/ajustes/busqueda_rapida, con su clave de
+   idempotencia; sin señal, el cambio se encola como cualquier escritura. */
+$('#aj-busqueda-rapida').addEventListener('click', function(){
+  busquedaRapida = !busquedaRapida;
+  this.setAttribute('aria-checked', busquedaRapida ? 'true' : 'false');
+});
+$('#aj-cerrar').addEventListener('click', function(){
+  mostrarAjustes(false);
+  $('#sesion-abrir').focus();
+});
+document.addEventListener('click', function(e){
+  if (!ajustesAbierto()) return;
+  if (e.target && e.target.closest && e.target.closest('#ajustes-panel, #btn-mis-ajustes')) return;
+  mostrarAjustes(false);
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && ajustesAbierto()) mostrarAjustes(false);
+});
+
 /* ---------- panel «Acerca de» ---------- */
 function acercaAbierto(){
   var p = $('#acerca-panel');
@@ -3531,6 +3703,10 @@ function alternarClienteNuevo(){
   if (!sel || !caja) return;
   var nuevo = (sel.value === '__nuevo');
   caja.hidden = !nuevo;
+  /* El cuadro de búsqueda enseña lo que quedó elegido, lo haya puesto la persona o la ficha. */
+  var buscar = document.getElementById('n-cliente-buscar');
+  var op = sel.options[sel.selectedIndex];
+  if (buscar) buscar.value = (nuevo || !op) ? '' : op.textContent;
   avisoCampo('nc-error', '');
   if (nuevo) document.getElementById('nc-nombre').focus();
 }

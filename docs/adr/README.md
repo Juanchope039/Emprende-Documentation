@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [1.44.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/adr/README.md "Historial de cambios") | [🔄 Vivo](../22-documentacion.md#estados) | 2026-09-13 | 2026-11-03 | [Arquitectura](../INDICE.md#etiqueta-arquitectura) |
+| [1.45.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/adr/README.md "Historial de cambios") | [🔄 Vivo](../22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Arquitectura](../INDICE.md#etiqueta-arquitectura) |
 
 Registro de las decisiones técnicas importantes: qué se decidió, por qué, qué alternativas se
 consideraron y qué consecuencias tiene.
@@ -88,8 +88,11 @@ consideraron y qué consecuencias tiene.
 | [077](ADR-077-snapshot-hasta-la-release.md) | La versión es -SNAPSHOT hasta que la entrega crea su release/X.Y.Z | Aceptado |
 | [078](ADR-078-los-archivos-de-ia-solo-cambian-con-autorizacion.md) | Los archivos de IA solo cambian con autorización de quien dirige, y van en X.Y | Aceptado |
 | [079](ADR-079-el-correo-se-busca-no-se-arma.md) | El correo se busca, no se arma, y la persona decide si tiene uno | Aceptado |
+| [080](ADR-080-la-busqueda-en-las-listas-que-crecen.md) | Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras | Aceptado |
+| [081](ADR-081-los-ajustes-son-de-la-persona.md) | Los ajustes son de cada persona, se guardan en la base y los cambia ella misma | Aceptado |
+| [082](ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md) | Una búsqueda abre su transacción con identidad, pero no se guarda como petición idempotente | Aceptado |
 
-Son **79 decisiones** registradas: 64 aceptadas y 15 reemplazadas.
+Son **82 decisiones** registradas: 67 aceptadas y 15 reemplazadas.
 
 > **Sobre la numeración.** El cambio de stack se planeó como [ADR-010](ADR-010-almacenamiento-contrasenas.md) y [ADR-011](ADR-011-stack-flutter-dart.md), pero el 010 ya
 > estaba ocupado por la decisión de contraseñas. Un número asignado no se reutiliza, así que el

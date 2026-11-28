@@ -279,7 +279,7 @@ arquitectura hexagonal, [ADR-002](adr/ADR-002-arquitectura-hexagonal.md)— y la
 Configuración del [§7](#7-purga-de-la-caché-por-el-usuario).
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [07](07-arquitectura.md "07 · Arquitectura técnica") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [20](20-contrato-de-api.md "20 · Contrato de la API")
+**🔗 Referenciado desde:** [07](07-arquitectura.md "07 · Arquitectura técnica") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md "ADR-080 · Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras") · [ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md "ADR-081 · Los ajustes son de cada persona, se guardan en la base y los cambia ella misma")
 <!-- /generado:referenciado-desde -->
 
 ---
