@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [9.0.2](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/10-ux-y-mockups.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-04 | [UX](INDICE.md#etiqueta-ux) · [Front](INDICE.md#etiqueta-front) |
+| [9.1.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/10-ux-y-mockups.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [UX](INDICE.md#etiqueta-ux) · [Front](INDICE.md#etiqueta-front) |
 
 Prototipo navegable: [`../mockup/emprende-mockup.html`](../mockup/emprende-mockup.html)
 
@@ -219,6 +219,31 @@ el [20 §4.4](20-contrato-de-api.md#44-las-reglas-que-caben-y-por-qué-no-caben-
 
 El aviso inmediato es cortesía, no autoridad: la API vuelve a comprobar todo cuando llega la
 petición, siempre. Cubre `RF-102`.
+
+#### Una lista que crece se busca escribiendo
+
+Cuando el descriptor dice que un campo de lista **se busca**, la pantalla no pinta el desplegable:
+pinta un cuadro de texto en el mismo sitio, con la lupa a la izquierda y la lista de resultados
+debajo, como máximo 20, y una última línea «Hay más: sigue escribiendo» cuando no caben
+([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md), [RF-105](03-requisitos-y-bdd.md#rf-105)).
+
+| Lo que escribe la persona | Lo que pasa |
+|---|---|
+| «c g» o «ca gar», dos palabras o más y 3 caracteres contando el espacio | El **filtrado rápido**: cada palabra es el comienzo de una palabra del nombre. Carlos Garzón aparece |
+| «cam» o «garzon», una sola palabra de 3 letras o más | El **buscador simple**: la palabra es el comienzo de una palabra del nombre |
+| «cg», «ca», una letra con espacios | No pregunta todavía, y lo dice debajo en gris: «Escribe un poco más» |
+
+| Decisión | Por qué |
+|---|---|
+| Pregunta 300 ms después de la última tecla | Con cada tecla, «carlos» serían seis preguntas por datos móviles |
+| Lo que coincide en orden va arriba | Con «c g» entre miles coinciden muchos: quien escribe «c» primero piensa en el nombre |
+| La parte que coincide va en negrita | Se ve por qué salió cada uno, sin explicarlo |
+| Sin señal vuelve al desplegable con lo último que se leyó, y lo dice | La regla no se repite en el teléfono ([ADR-018](adr/ADR-018-front-sin-decisiones.md)), y lo que está en caché ya cabe en una lista |
+| El mínimo llega en el descriptor, y el modo, en la respuesta | Igual que `minimo` en un campo de plata: la pantalla lo aplica, no lo sabe. Cuál de los dos buscadores se usó lo decide la API |
+
+Con el filtrado rápido apagado en «Mis ajustes» ([§5.3](#53-la-sesión-en-el-topbar)), queda el buscador simple: el texto entero tiene que
+ser el comienzo del nombre, y su primera palabra necesita 3 letras. «carlos gar» encuentra a Carlos
+Garzón; «c g» no encuentra nada y dice «Escribe un poco más».
 
 ---
 
@@ -884,6 +909,7 @@ negocio. Queda así, en este orden:
 |---|---|
 | **Gestión de usuarios** | Solo Gerencia |
 | Cambiar mi contraseña | Todos |
+| Mis ajustes | Todos |
 | Cambiar el tema | Todos |
 | Acerca de | Todos |
 | — separador — | |
@@ -894,6 +920,14 @@ pantalla; las demás se resuelven donde estás, sin moverte. Si el tipo no es Ge
 entrada no está: no se atenúa, no se deshabilita, no existe. Al elegirla se cierra el menú y el
 foco pasa al encabezado de la pantalla. En la sesión de Gerencia el menú lleva además el
 interruptor **Ver como Operación**, que se explica en [§5.6](#56-vista-previa-de-operación).
+
+**«Mis ajustes» abre un panel lateral, como «Acerca de»**, con lo que cambia cómo le funciona la
+aplicación a quien tiene la sesión, y a nadie más ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md), [RF-106](03-requisitos-y-bdd.md#rf-106)). Arranca con un solo
+interruptor, **Búsqueda rápida**, apagado hasta que la persona lo encienda, y debajo una línea que dice qué hace: «Con dos o más
+palabras basta el comienzo de cada una: "c g" encuentra a Carlos Garzón». Qué ajustes hay y cuánto
+vale cada uno lo dice la API; el panel pinta lo que le llega. El cambio se guarda al tocar el
+interruptor, sin botón de guardar, y sin señal se encola como cualquier escritura. No es la
+«Configuración» de Gerencia ([§4.11](#411-configuración-solo-gerencia)), que es de todo el negocio y no de una persona.
 
 ### 5.4 Gestión de usuarios
 
@@ -1090,7 +1124,7 @@ El checklist de aprobación pantalla por pantalla está en
 [`09-plan-de-implantacion.md`](09-plan-de-implantacion.md) [§1](09-plan-de-implantacion.md#1-checklist-de-aprobación-del-mockup).
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [04](04-modelo-de-datos.md "04 · Modelo de datos") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [22](22-documentacion.md "22 · Documentación: versiones, estados y referencias") · [Contrato](../contrato/README.md "Contrato de la API · v0.37.0") · [ADR-014](adr/ADR-014-semver.md "ADR-014 · SemVer independiente por proyecto y contrato de compatibilidad") · [ADR-047](adr/ADR-047-el-respaldo-y-la-auditoria-entran-al-plan.md "ADR-047 · El respaldo con manifiesto y la auditoría completa entran al Sprint 8") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
+**🔗 Referenciado desde:** [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [04](04-modelo-de-datos.md "04 · Modelo de datos") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [22](22-documentacion.md "22 · Documentación: versiones, estados y referencias") · [Contrato](../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-014](adr/ADR-014-semver.md "ADR-014 · SemVer independiente por proyecto y contrato de compatibilidad") · [ADR-047](adr/ADR-047-el-respaldo-y-la-auditoria-entran-al-plan.md "ADR-047 · El respaldo con manifiesto y la auditoría completa entran al Sprint 8") · [ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md "ADR-081 · Los ajustes son de cada persona, se guardan en la base y los cambia ella misma") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
 <!-- /generado:referenciado-desde -->
 
 ---

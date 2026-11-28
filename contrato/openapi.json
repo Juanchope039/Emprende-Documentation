@@ -134,6 +134,29 @@
         "required" : [ "bytes", "id", "nombre", "tipo" ],
         "type" : "object"
       },
+      "Ajuste" : {
+        "description" : "Un ajuste de la persona de la sesión, y solo de ella (ADR-081). Qué ajustes hay lo dice la API; el panel «Mis ajustes» pinta lo que llega",
+        "properties" : {
+          "clave" : {
+            "description" : "Con qué se nombra al cambiarlo. Hoy solo busqueda_rapida",
+            "type" : "string"
+          },
+          "descripcion" : {
+            "description" : "La línea gris debajo del interruptor",
+            "type" : "string"
+          },
+          "etiqueta" : {
+            "description" : "El nombre del interruptor",
+            "type" : "string"
+          },
+          "valor" : {
+            "description" : "Si está encendido. Sin fila en la base, el valor por omisión del ajuste: la búsqueda rápida viene apagada",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "clave", "descripcion", "etiqueta", "valor" ],
+        "type" : "object"
+      },
       "Alerta" : {
         "description" : "Una de las cuatro alertas derivadas de 05 §3.4, ya decidida por la API: el front pinta la que le llega y no evalúa ninguna condición (ADR-018). Solo viajan las activas",
         "properties" : {
@@ -280,6 +303,79 @@
           }
         },
         "required" : [ "texto", "titulo" ],
+        "type" : "object"
+      },
+      "BusquedaDeCampo" : {
+        "description" : "Solo en una lista que se busca escribiendo (ADR-080): dónde se busca y desde cuántos caracteres. El front recorta el texto como la API y no pregunta por debajo del mínimo; quien decide el modo y vuelve a juzgar el texto es la API. Sin señal, el campo vuelve al desplegable de origen con lo que haya en la caché",
+        "properties" : {
+          "minimo" : {
+            "description" : "Desde cuántos caracteres se pregunta, contando el espacio entre palabras. Hoy, 3",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ruta" : {
+            "description" : "La consulta de búsqueda de este contrato, bajo /api/v0/consultas/ y terminada en /busqueda. Su cuerpo es ConsultaDeBusqueda",
+            "type" : "string"
+          }
+        },
+        "required" : [ "minimo", "ruta" ],
+        "type" : "object"
+      },
+      "BusquedaDeClientes" : {
+        "description" : "El resultado de una búsqueda (ADR-080)",
+        "properties" : {
+          "hayMas" : {
+            "description" : "Si hay más resultados que los que caben en el límite. El front dice «Hay más: sigue escribiendo»",
+            "type" : "boolean"
+          },
+          "modo" : {
+            "description" : "Cómo se buscó. rapido es el filtrado por el comienzo de cada palabra; simple, el de una sola palabra, o el de varias cuando la persona apagó el filtrado rápido en «Mis ajustes» (ADR-081)",
+            "enum" : [ "rapido", "simple" ],
+            "type" : "string"
+          },
+          "resultados" : {
+            "description" : "Los clientes que coinciden, primero los que coinciden en orden y desde la primera palabra, después por nombre. Los anulados no salen",
+            "items" : {
+              "$ref" : "#/components/schemas/Cliente"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "hayMas", "modo", "resultados" ],
+        "type" : "object"
+      },
+      "BusquedaDeProductos" : {
+        "description" : "El resultado de una búsqueda (ADR-080)",
+        "properties" : {
+          "hayMas" : {
+            "description" : "Si hay más resultados que los que caben en el límite. El front dice «Hay más: sigue escribiendo»",
+            "type" : "boolean"
+          },
+          "modo" : {
+            "description" : "Cómo se buscó. rapido es el filtrado por el comienzo de cada palabra; simple, el de una sola palabra, o el de varias cuando la persona apagó el filtrado rápido en «Mis ajustes» (ADR-081)",
+            "enum" : [ "rapido", "simple" ],
+            "type" : "string"
+          },
+          "resultados" : {
+            "description" : "Los productos que coinciden, con el mismo orden que la búsqueda de clientes. Solo los activos, y con lo que la base le deja ver a la sesión: a Operación le llegan sin costeo ni márgenes (ADR-006)",
+            "items" : {
+              "$ref" : "#/components/schemas/Producto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "hayMas", "modo", "resultados" ],
+        "type" : "object"
+      },
+      "CambioDeAjuste" : {
+        "description" : "El cuerpo de PUT /api/v0/sesiones/actual/ajustes/{clave}",
+        "properties" : {
+          "valor" : {
+            "description" : "Encendido o apagado",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "valor" ],
         "type" : "object"
       },
       "CambioDeClave" : {
@@ -656,6 +752,24 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "ConsultaDeBusqueda" : {
+        "description" : "El cuerpo de una búsqueda (ADR-080). La API recorta el texto —lo que no es letra ni número cuenta como espacio, fuera los espacios de los bordes, y varios seguidos cuentan como uno— y con eso decide el modo",
+        "properties" : {
+          "limite" : {
+            "description" : "Cuántos resultados, de 1 a 20. Sin él, 20",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "texto" : {
+            "description" : "Lo que escribió la persona. Con dos palabras o más, 3 caracteres contando el espacio y el filtrado rápido encendido en «Mis ajustes», filtrado rápido: cada palabra es el comienzo de una palabra del nombre. Si no, buscador simple: una palabra de 3 letras o más, o el texto entero como comienzo del nombre. Por debajo de eso responde 42200 con data.errores",
+            "type" : "string"
+          }
+        },
+        "required" : [ "texto" ],
         "type" : "object"
       },
       "ConsultaDeCierres" : {
@@ -1298,6 +1412,9 @@
           "ayuda" : {
             "description" : "La línea gris debajo de la caja. Ausente si no hace falta",
             "type" : "string"
+          },
+          "busqueda" : {
+            "$ref" : "#/components/schemas/BusquedaDeCampo"
           },
           "campo" : {
             "description" : "El nombre con el que viaja el dato, y con el que vuelve un error en data.errores",
@@ -4058,6 +4175,25 @@
         "required" : [ "mensaje", "status" ],
         "type" : "object"
       },
+      "SobreAjuste" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/Ajuste",
+            "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver"
+          },
+          "mensaje" : {
+            "description" : "Texto en español para mostrarle tal cual a la persona del taller",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "Código de cinco dígitos: HTTP(3) + caso(2). Su significado está en x-emprende-codigos",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "mensaje", "status" ],
+        "type" : "object"
+      },
       "SobreAnticipoMinimo" : {
         "properties" : {
           "data" : {
@@ -4081,6 +4217,44 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/Aporte",
+            "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver"
+          },
+          "mensaje" : {
+            "description" : "Texto en español para mostrarle tal cual a la persona del taller",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "Código de cinco dígitos: HTTP(3) + caso(2). Su significado está en x-emprende-codigos",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "mensaje", "status" ],
+        "type" : "object"
+      },
+      "SobreBusquedaDeClientes" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BusquedaDeClientes",
+            "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver"
+          },
+          "mensaje" : {
+            "description" : "Texto en español para mostrarle tal cual a la persona del taller",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "Código de cinco dígitos: HTTP(3) + caso(2). Su significado está en x-emprende-codigos",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "mensaje", "status" ],
+        "type" : "object"
+      },
+      "SobreBusquedaDeProductos" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BusquedaDeProductos",
             "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver"
           },
           "mensaje" : {
@@ -4447,6 +4621,28 @@
             "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver",
             "items" : {
               "$ref" : "#/components/schemas/Adelanto"
+            },
+            "type" : "array"
+          },
+          "mensaje" : {
+            "description" : "Texto en español para mostrarle tal cual a la persona del taller",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "Código de cinco dígitos: HTTP(3) + caso(2). Su significado está en x-emprende-codigos",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "mensaje", "status" ],
+        "type" : "object"
+      },
+      "SobreListAjuste" : {
+        "properties" : {
+          "data" : {
+            "description" : "Los datos de la operación. La clave viaja siempre; su valor es null cuando no hay nada que devolver",
+            "items" : {
+              "$ref" : "#/components/schemas/Ajuste"
             },
             "type" : "array"
           },
@@ -5412,7 +5608,7 @@
   "info" : {
     "description" : "Toda respuesta llega con el sobre {status, mensaje, data}. El status es de cinco dígitos, HTTP(3) + caso(2), y su catálogo completo está en x-emprende-codigos. Con sesión, cada petición lleva Authorization: Bearer con el token y va firmada con X-Emprende-Nonce, X-Emprende-Timestamp y X-Emprende-Firma (ADR-021, 20 §6); los nombres X-Prisma-* y x-prisma-* de antes siguen valiendo. Sin sesión solo responden POST /api/v0/consultas/version, POST /api/v0/sesiones, POST /api/v0/sesiones/renovacion, POST /api/v0/sesiones/administrador y los formularios «acceso» y «primer-administrador». Ninguna operación usa GET: toda lectura viaja por POST bajo /api/v0/consultas y lleva Idempotency-Key como cualquier otra petición (ADR-030).",
     "title" : "Emprende · emprende_api",
-    "version" : "0.37.0"
+    "version" : "0.38.0"
   },
   "openapi" : "3.1.0",
   "paths" : {
@@ -7063,6 +7259,73 @@
         "tags" : [ "Clientes" ]
       }
     },
+    "/api/v0/consultas/clientes/busqueda" : {
+      "post" : {
+        "description" : "Busca entre los clientes que todavía valen escribiendo (RF-105, ADR-080): con «c g» o «ca gar», filtrado rápido por el comienzo de cada palabra; con «garzon», buscador simple. Sin tildes ni mayúsculas. Es la ruta que el descriptor pone en busqueda del campo clienteId de los formularios «pedido» y «cotizacion». No se guarda como petición idempotente, pero corre con la identidad de la sesión y RLS la juzga (ADR-082). Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40302 y 42200 con data.errores.",
+        "operationId" : "buscarClientes",
+        "parameters" : [ {
+          "description" : "UUID v4, como en toda petición (ADR-020). En una búsqueda la API la valida y no la guarda: buscar no tiene efecto que deduplicar (ADR-082). Sin ella responde 40002",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "HMAC-SHA256 en hexadecimal minúscula de las cinco líneas del canal firmado, con la clave de firma de la sesión (20 §6.2). Si falta o no cuadra, responde 40101. Vale también X-Prisma-Firma, el nombre de antes",
+          "in" : "header",
+          "name" : "X-Emprende-Firma",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^[0-9a-f]{64}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "UUID v4 nuevo en cada petición, también en cada reintento de la misma intención. Uno ya visto dentro de la ventana responde 40103. Vale también X-Prisma-Nonce",
+          "in" : "header",
+          "name" : "X-Emprende-Nonce",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Cuándo se firmó, ISO 8601 en UTC: 2026-09-17T19:32:07Z. Fuera de ±5 minutos del reloj de la API responde 40102. Vale también X-Prisma-Timestamp",
+          "in" : "header",
+          "name" : "X-Emprende-Timestamp",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConsultaDeBusqueda"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SobreBusquedaDeClientes"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Buscar un cliente escribiendo",
+        "tags" : [ "Clientes" ]
+      }
+    },
     "/api/v0/consultas/costeo" : {
       "post" : {
         "description" : "La vista previa que el formulario de producto pinta en vivo: el costo unitario, los dos márgenes, la lectura frente al resto del taller y el precio que habría que cobrar para el margen objetivo (RF-30, RF-33). Las cuatro son plata o son reglas, así que las calcula la API y el front solo las pinta (ADR-018). No escribe nada: sirve para ver antes de guardar, y es también la sugerencia de precio de la tarea 5.7. Con productoId, ese producto queda fuera de la mediana con la que se compara. Solo Gerencia. Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40300, 40302, 40901, 40902 y 42200 con data.errores.",
@@ -7733,6 +7996,63 @@
         "tags" : [ "Capital" ]
       }
     },
+    "/api/v0/consultas/mis-ajustes" : {
+      "post" : {
+        "description" : "Los ajustes de la persona de la sesión, cada uno con su valor (RF-106, ADR-081). Un ajuste sin fila en la base llega con su valor por omisión. Es lo que pinta el panel «Mis ajustes» del menú de la sesión. Nadie lee los ajustes de otra persona, tampoco Gerencia: lo impide RLS. Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40302, 40901 y 40902.",
+        "operationId" : "misAjustes",
+        "parameters" : [ {
+          "description" : "UUID v4 que se genera cuando la persona decide la acción y se reutiliza en cada reintento (ADR-020). Sin ella responde 40002",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "HMAC-SHA256 en hexadecimal minúscula de las cinco líneas del canal firmado, con la clave de firma de la sesión (20 §6.2). Si falta o no cuadra, responde 40101. Vale también X-Prisma-Firma, el nombre de antes",
+          "in" : "header",
+          "name" : "X-Emprende-Firma",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^[0-9a-f]{64}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "UUID v4 nuevo en cada petición, también en cada reintento de la misma intención. Uno ya visto dentro de la ventana responde 40103. Vale también X-Prisma-Nonce",
+          "in" : "header",
+          "name" : "X-Emprende-Nonce",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Cuándo se firmó, ISO 8601 en UTC: 2026-09-17T19:32:07Z. Fuera de ±5 minutos del reloj de la API responde 40102. Vale también X-Prisma-Timestamp",
+          "in" : "header",
+          "name" : "X-Emprende-Timestamp",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SobreListAjuste"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mis ajustes",
+        "tags" : [ "Acceso" ]
+      }
+    },
     "/api/v0/consultas/movimientos" : {
       "post" : {
         "description" : "El libro único con sus filtros, por páginas: rango de fechas del movimiento, grupo del filtro «Todos · Ingresos · Gastos», tipo, categoría y cuenta, lo más reciente primero (RF-08 a RF-13, RF-104, CU-13, 10 §4.3). Cada movimiento trae el nombre de su cuenta y de su categoría, si llegó tarde, cómo se pinta su tipo, con qué registro va y si se deja anular: todo lo resuelve la API, porque el front no consulta de más, no cuenta días y no traduce tipos (ADR-018). La página trae el mes en curso de Bogotá, el máximo por página y si quien mira puede anular y ver anulados. Los anulados no salen salvo que se pidan, y pedirlos es solo de Gerencia (04 §5.5). Un rango con una sola fecha o al revés responde 42227; un límite por encima del máximo, 42200. Consultan los dos tipos de usuario. Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40302, 40901 y 40902, 42200 con data.errores y 42227.",
@@ -8246,6 +8566,73 @@
           }
         },
         "summary" : "El cuadro de productos y servicios",
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/v0/consultas/productos/busqueda" : {
+      "post" : {
+        "description" : "Busca entre los productos activos escribiendo, con las mismas reglas que la búsqueda de clientes (RF-105, ADR-080). Es la ruta de los renglones del pedido y del cotizador. A Operación le llegan sin costeo ni márgenes, porque la base no le devuelve esas filas (ADR-006). No se guarda como petición idempotente (ADR-082). Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40302 y 42200 con data.errores.",
+        "operationId" : "buscarProductos",
+        "parameters" : [ {
+          "description" : "UUID v4, como en toda petición (ADR-020). En una búsqueda la API la valida y no la guarda: buscar no tiene efecto que deduplicar (ADR-082). Sin ella responde 40002",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "HMAC-SHA256 en hexadecimal minúscula de las cinco líneas del canal firmado, con la clave de firma de la sesión (20 §6.2). Si falta o no cuadra, responde 40101. Vale también X-Prisma-Firma, el nombre de antes",
+          "in" : "header",
+          "name" : "X-Emprende-Firma",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^[0-9a-f]{64}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "UUID v4 nuevo en cada petición, también en cada reintento de la misma intención. Uno ya visto dentro de la ventana responde 40103. Vale también X-Prisma-Nonce",
+          "in" : "header",
+          "name" : "X-Emprende-Nonce",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Cuándo se firmó, ISO 8601 en UTC: 2026-09-17T19:32:07Z. Fuera de ±5 minutos del reloj de la API responde 40102. Vale también X-Prisma-Timestamp",
+          "in" : "header",
+          "name" : "X-Emprende-Timestamp",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConsultaDeBusqueda"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SobreBusquedaDeProductos"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Buscar un producto escribiendo",
         "tags" : [ "Productos" ]
       }
     },
@@ -11688,6 +12075,81 @@
           }
         },
         "summary" : "Cerrar sesión",
+        "tags" : [ "Acceso" ]
+      }
+    },
+    "/api/v0/sesiones/actual/ajustes/{clave}" : {
+      "put" : {
+        "description" : "La persona de la sesión enciende o apaga uno de sus ajustes (RF-106, ADR-081), y responde el ajuste al día. Se guarda en ajustes_de_usuario con su auditoría; la política de la base solo deja escribir la propia fila. Apagar busqueda_rapida deja el buscador simple, no el desplegable (ADR-080). Puede devolver 20000, 40002, 40100, 40101, 40102, 40103, 40302, 40400, 40901, 40902 y 42200 con data.errores.",
+        "operationId" : "cambiarAjuste",
+        "parameters" : [ {
+          "description" : "UUID v4 que se genera cuando la persona decide la acción y se reutiliza en cada reintento (ADR-020). Sin ella responde 40002",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "HMAC-SHA256 en hexadecimal minúscula de las cinco líneas del canal firmado, con la clave de firma de la sesión (20 §6.2). Si falta o no cuadra, responde 40101. Vale también X-Prisma-Firma, el nombre de antes",
+          "in" : "header",
+          "name" : "X-Emprende-Firma",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^[0-9a-f]{64}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "UUID v4 nuevo en cada petición, también en cada reintento de la misma intención. Uno ya visto dentro de la ventana responde 40103. Vale también X-Prisma-Nonce",
+          "in" : "header",
+          "name" : "X-Emprende-Nonce",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Cuándo se firmó, ISO 8601 en UTC: 2026-09-17T19:32:07Z. Fuera de ±5 minutos del reloj de la API responde 40102. Vale también X-Prisma-Timestamp",
+          "in" : "header",
+          "name" : "X-Emprende-Timestamp",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "description" : "El ajuste que se cambia, como llega en clave de la consulta de mis ajustes. Uno que no existe responde 40400",
+          "in" : "path",
+          "name" : "clave",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioDeAjuste"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SobreAjuste"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambiar uno de mis ajustes",
         "tags" : [ "Acceso" ]
       }
     },

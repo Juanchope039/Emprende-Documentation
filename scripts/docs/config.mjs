@@ -215,4 +215,4 @@ export const DONDE_VIVE_LA_TAREA = ['API', 'Base', 'Front', 'Contrato', 'Decisi√
 // cerrado no se le agregan tareas: lo que haga falta entra en un sprint nuevo. `verificar` compara
 // esta tabla con las del plan, as√≠ que agregar una fila a un sprint cerrado pone el PR en rojo.
 // Abrir un sprint nuevo lo autoriza quien dirige, y entonces el anterior se cierra con su cuenta.
-export const SPRINTS_CERRADOS = { 0: 19, 1: 21, 2: 22, 3: 25, 4: 11, 5: 11, 6: 11, 7: 10, 8: 19, 9: 17, 10: 8 };
+export const SPRINTS_CERRADOS = { 0: 19, 1: 21, 2: 22, 3: 25, 4: 11, 5: 11, 6: 11, 7: 10, 8: 19, 9: 17, 10: 8, 11: 5 };

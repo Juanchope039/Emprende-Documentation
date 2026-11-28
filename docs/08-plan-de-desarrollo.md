@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [11.4.3](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/08-plan-de-desarrollo.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-04 | [Plan](INDICE.md#etiqueta-plan) · [Paralelo](INDICE.md#etiqueta-paralelo) |
+| [11.5.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/08-plan-de-desarrollo.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Plan](INDICE.md#etiqueta-plan) · [Paralelo](INDICE.md#etiqueta-paralelo) |
 
 **El plan se organiza por repositorios y dependencias, no por personas.** Cada tarea dice dónde
 vive —API, Base, Front, Contrato o Decisión— y de qué depende. De esas dos columnas sale lo demás,
@@ -11,7 +11,7 @@ cuánto dura el desarrollo según cuántas tareas avancen a la vez. Una tarea la
 persona, un equipo o una sesión de trabajo; al plan le da igual.
 
 <!-- generado:plan-resumen · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**35,9 semanas con 1 tarea a la vez**, **22,0 semanas con 2 tareas a la vez** y **17,8 semanas con 3 tareas a la vez**, contando las 3 de estabilización. El detalle está en el [cronograma](#1-cronograma).
+**37,4 semanas con 1 tarea a la vez**, **23,4 semanas con 2 tareas a la vez** y **19,4 semanas con 3 tareas a la vez**, contando las 3 de estabilización. El detalle está en el [cronograma](#1-cronograma).
 <!-- /generado:plan-resumen -->
 
 > **El plan de 7 sprints daba por hecho que no había backend.**
@@ -119,13 +119,13 @@ presupuestado. En dos o tres tareas a la vez, estas tareas son justamente lo que
 ### 1.1 <a id="11-cuánto-dura-con-1-2-o-3-carriles-activos"></a>Cuánto dura con 1, 2 o 3 tareas a la vez
 
 <!-- generado:plan-calendario · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**219 días de trabajo en 179 tareas.** Una sola tarea a la vez avanza 6,59 días por semana, el ritmo del plan original; cada tarea simultánea de más le quita un 10 % a todas por coordinación; y dos tareas del mismo sitio y del mismo sprint no van a la vez.
+**228,5 días de trabajo en 184 tareas.** Una sola tarea a la vez avanza 6,59 días por semana, el ritmo del plan original; cada tarea simultánea de más le quita un 10 % a todas por coordinación; y dos tareas del mismo sitio y del mismo sprint no van a la vez.
 
 | Tareas a la vez | Desarrollo | Estabilización | Total | Frente a 1 tarea |
 |:---:|---:|---:|---:|---:|
-| 1 | 32,9 semanas | 3 semanas | **35,9 semanas** | — |
-| 2 | 19,0 semanas | 3 semanas | **22,0 semanas** | −14,0 semanas |
-| 3 | 14,8 semanas | 3 semanas | **17,8 semanas** | −18,1 semanas |
+| 1 | 34,4 semanas | 3 semanas | **37,4 semanas** | — |
+| 2 | 20,4 semanas | 3 semanas | **23,4 semanas** | −14,0 semanas |
+| 3 | 16,4 semanas | 3 semanas | **19,4 semanas** | −18,0 semanas |
 
 | Hito | 1 tarea a la vez | 2 tareas a la vez | 3 tareas a la vez |
 |---|:---:|:---:|:---:|
@@ -139,7 +139,7 @@ presupuestado. En dos o tres tareas a la vez, estas tareas son justamente lo que
 | [H8](#h8) · Sprint 7 | semana 24 | semana 14 | semana 10 |
 | [H9](#h9) · Sprint 8 | semana 28 | semana 17 | semana 14 |
 | [H10](#h10) · Sprint 9 | semana 30 | semana 17 | semana 13 |
-| [H11](#h11) · go-live | semana 36 | semana 22 | semana 18 |
+| [H11](#h11) · go-live | semana 38 | semana 24 | semana 20 |
 <!-- /generado:plan-calendario -->
 
 **Cómo se calcula.** Se reparten las tareas en el tiempo respetando sus dependencias, siempre
@@ -245,10 +245,10 @@ gantt
     axisFormat %d/%m
 
     section API
-    S0 :api0, 2026-09-15, 2026-10-05
+    S0 :api0, 2026-09-15, 2026-10-06
     S1 :api1, 2026-09-22, 2026-10-07
     S2 :api2, 2026-10-07, 2026-10-24
-    S3 :api3, 2026-10-09, 2026-11-01
+    S3 :api3, 2026-10-10, 2026-11-01
     S4 :api4, 2026-10-25, 2026-11-12
     S5 :api5, 2026-10-28, 2026-11-12
     S6 :api6, 2026-11-10, 2026-11-23
@@ -257,10 +257,11 @@ gantt
     S9 :api9, 2026-11-24, 2026-12-09
     S10 :api10, 2026-12-09, 2026-12-15
     S11 :api11, 2026-12-25, 2026-12-28
+    S12 :api12, 2027-01-01, 2027-01-05
 
     section Base
     S0 :base0, 2026-09-16, 2026-09-18
-    S1 :base1, 2026-09-18, 2026-10-04
+    S1 :base1, 2026-09-18, 2026-10-01
     S2 :base2, 2026-10-04, 2026-10-22
     S3 :base3, 2026-10-16, 2026-10-31
     S4 :base4, 2026-10-28, 2026-11-10
@@ -271,39 +272,42 @@ gantt
     S9 :base9, 2026-11-24, 2026-12-09
     S10 :base10, 2026-12-09, 2026-12-13
     S11 :base11, 2026-12-16, 2026-12-25
+    S12 :base12, 2026-12-30, 2027-01-03
 
     section Front
     S0 :front0, 2026-09-15, 2026-10-03
-    S1 :front1, 2026-09-27, 2026-10-01
-    S2 :front2, 2026-10-06, 2026-10-16
-    S3 :front3, 2026-10-12, 2026-10-25
+    S1 :front1, 2026-09-26, 2026-10-04
+    S2 :front2, 2026-10-07, 2026-10-16
+    S3 :front3, 2026-10-11, 2026-10-25
     S5 :front5, 2026-11-06, 2026-11-08
     S6 :front6, 2026-11-14, 2026-11-21
     S7 :front7, 2026-11-21, 2026-11-24
     S8 :front8, 2026-11-30, 2026-12-07
     S9 :front9, 2026-11-25, 2026-12-08
     S10 :front10, 2026-12-12, 2026-12-16
+    S12 :front12, 2027-01-05, 2027-01-08
 
     section Contrato
-    S1 :contrato1, 2026-09-24, 2026-09-25
-    S2 :contrato2, 2026-10-05, 2026-10-06
-    S3 :contrato3, 2026-10-11, 2026-10-18
+    S1 :contrato1, 2026-09-28, 2026-09-29
+    S2 :contrato2, 2026-10-06, 2026-10-07
+    S3 :contrato3, 2026-10-10, 2026-10-18
     S4 :contrato4, 2026-10-27, 2026-10-28
     S5 :contrato5, 2026-10-31, 2026-11-01
     S6 :contrato6, 2026-11-01, 2026-11-02
     S7 :contrato7, 2026-11-02, 2026-11-03
     S8 :contrato8, 2026-11-02, 2026-11-04
     S10 :contrato10, 2026-12-14, 2026-12-16
+    S12 :contrato12, 2026-12-28, 2026-12-30
 
     section Decisión
     S0 :decisin0, 2026-09-15, 2026-09-16
     S1 :decisin1, 2026-09-15, 2026-09-16
-    S9 :decisin9, 2026-09-16, 2026-10-04
+    S9 :decisin9, 2026-09-16, 2026-10-03
 
     section Implantación
-    Estabilización y aprobación en UAT :est, 2026-12-28, 2027-01-11
-    Migración y capacitación :mig, 2027-01-11, 2027-01-18
-    Go-live :milestone, 2027-01-18, 0d
+    Estabilización y aprobación en UAT :est, 2027-01-08, 2027-01-22
+    Migración y capacitación :mig, 2027-01-22, 2027-01-29
+    Go-live :milestone, 2027-01-29, 0d
 ```
 <!-- /generado:plan-gantt -->
 
@@ -968,6 +972,52 @@ mantiene así.
 
 ---
 
+### <a id="sprint-12"></a>Sprint 12 · La búsqueda rápida, habilitable por persona
+
+| | |
+|---|---|
+| **Objetivo** | Que elegir un cliente o un producto entre miles se haga escribiendo, con atajos como «c g», y que cada persona decida si usa el filtrado rápido |
+| **Requisitos** | [RF-105](03-requisitos-y-bdd.md#rf-105), [RF-106](03-requisitos-y-bdd.md#rf-106) |
+| **Riesgo** | Bajo. Toca el descriptor de los formularios del pedido y del cotizador, y cada índice nuevo encarece un poco cada escritura: por eso la 12.5 los mide |
+
+Quien dirige lo pidió el 2026-11-27, y lo autorizó el 2026-11-28 con el plan que respondió a los
+spikes [Juanchope039/Emprende-MiniApp-MonoRepo#78](https://github.com/Juanchope039/Emprende-MiniApp-MonoRepo/issues/78) y [#79](https://github.com/Juanchope039/Emprende-MiniApp-MonoRepo/issues/79). Hoy las listas para elegir traen la
+tabla entera y la pintan en un desplegable sin filtro, y la base no tiene con qué buscar.
+
+**El filtrado rápido es para dos palabras o más, desde 3 caracteres contando el espacio, y una sola
+palabra usa el buscador simple desde 3 letras** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)). Se habilita en el panel «Mis ajustes» de
+cada persona ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md)), y buscar no deja fila de idempotencia ([ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md)). Entran primero clientes
+y productos; los listados de pedidos, cotizaciones y el libro se buscan después, con el mismo molde.
+
+| # | Tarea | Dónde | Depende de | Días |
+|---|---|---|---|---:|
+| <a id="tarea-12-1"></a>12.1 | **La especificación decide** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md), [ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md), [ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md)): los tres ADR, [RF-105](03-requisitos-y-bdd.md#rf-105) y [RF-106](03-requisitos-y-bdd.md#rf-106) con sus escenarios, la tabla `ajustes_de_usuario` en el 04, el buscador y el panel «Mis ajustes» en el 10 y en el mockup, y en el contrato las rutas de búsqueda de clientes y productos, las de los ajustes y el `busqueda` del descriptor, con sus códigos | Contrato | 11.5 | 2 |
+| <a id="tarea-12-2"></a>12.2 | **La base normaliza, indexa y guarda los ajustes**: `unaccent`, `fn_normalizar` inmutable con el molde de toda función, los índices GIN parciales sobre el `tsvector` del nombre normalizado y el B-tree de prefijos en clientes y productos, `(cliente_id, fecha_pedido DESC)` en pedidos, y la tabla `ajustes_de_usuario` con «solo la propia fila», su auditoría y su concesión. Con su bloque en `verificar-base.sql`, con dos sesiones reales y su prueba en negativo: otra persona, sin identidad, clave fuera de la lista y persona desactivada (S12-V01) | Base | 11.4, 12.1 | 1,5 |
+| <a id="tarea-12-3"></a>12.3 | **La API busca y lee los ajustes**: `TextoDeBusqueda` en el dominio, que recorta el texto y dice el modo; `buscar` en los repositorios de clientes y productos, con parámetros; `BuscarClientes`, `BuscarProductos`, `ConsultarMisAjustes` y `CambiarAjuste`; el `busqueda` del descriptor con el ajuste leído, y la exención del [ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md) en el filtro. Con pruebas de integración contra PostgreSQL para los BDD-105 y BDD-106, una búsqueda que no deja fila de idempotencia, dos cambios simultáneos del mismo ajuste y un pedido con un cliente elegido de la caché y anulado después | API | 11.5, 12.2 | 2,5 |
+| <a id="tarea-12-4"></a>12.4 | **El front pinta el buscador y «Mis ajustes»**: un solo `CampoDeBusqueda` con 300 ms de espera, que descarta respuestas viejas y solo pregunta cuando el texto cumple lo que dice el descriptor; lo usan el formulario descrito, los renglones del pedido y del cotizador y el filtro de pedidos. Sin señal vuelve al desplegable con la caché, y lo dice. Con pruebas de pérdida y vuelta de la señal: el campo cambia de modo y la cola envía lo encolado | Front | 12.3 | 2,5 |
+| <a id="tarea-12-5"></a>12.5 | **El volumen, medido**: con el generador a 10.000 y 100.000 clientes y productos, `EXPLAIN (ANALYZE, BUFFERS)` antes y después de cada índice, el tiempo de la consulta y el de la escritura, en el 16. El índice que no se justifique se quita | Base | 12.2 | 1 |
+
+**Terminado cuando** — «c g» encuentra a Carlos Garzón entre 10.000 clientes al tomar un pedido,
+«cam» encuentra la camiseta en un renglón, cada persona enciende o apaga el filtrado rápido en «Mis
+ajustes» sin poder tocar el de otra, buscar no deja fila de idempotencia, y cada índice tiene su
+medición.
+
+El sprint no se cierra sin esta evidencia, que pidió quien dirige el 2026-11-28. Son criterios de
+aceptación de los ADR que ya están, no decisiones nuevas:
+
+| ID | Qué se demuestra | Dónde | Prioridad |
+|---|---|---|---|
+| S12-V01 | Una persona no lee ni cambia los ajustes de otra, y sin identidad no hay ajustes, con dos sesiones reales | 12.2 y 12.3 | Crítica |
+| S12-V02 | La búsqueda contra PostgreSQL de verdad, no contra un doble | 12.3 | Alta |
+| S12-V03 | Tildes, espacios repetidos, signos, una letra y tres palabras o más: los BDD-105 | 12.3 | Alta |
+| S12-V04 | El rendimiento con 10.000 y 100.000 filas, con `EXPLAIN (ANALYZE, BUFFERS)` que use los índices | 12.5 | Alta |
+| S12-V05 | El ajuste sobrevive a cerrar sesión y sigue a la persona en otro equipo | 12.3 | Alta |
+| S12-V06 | Dos dispositivos que cambian el mismo ajuste: gana el último | 12.3 | Media |
+| S12-V07 | Sin señal y al volver: el desplegable con la caché, la cola y la validación de lo elegido | 12.4 | Alta |
+| S12-V08 | El contrato 0.38.0 contra la API que corre: [C-04](12-pruebas-y-calidad.md#c-04) y una prueba [T-02](12-pruebas-y-calidad.md#t-02) por ruta | 12.3 | Alta |
+
+---
+
 ## 4. Definición de terminado
 
 Una tarea no está terminada hasta que cumple **todo** lo siguiente:
@@ -1111,6 +1161,7 @@ graph LR
   S9["S9 · Promoción, PWA y endurecimiento"]
   S10["S10 · La retroalimentación de Gerencia"]
   S11["S11 · El privilegio mínimo de la API"]
+  S12["S12 · La búsqueda rápida, habilitable por persona"]
   S0 --> S1
   S1 --> S2
   S2 --> S3
@@ -1122,6 +1173,7 @@ graph LR
   S5 --> S4
   G67 --> S8
   S9 --> S11
+  S11 --> S12
 ```
 <!-- /generado:plan-grafo -->
 
@@ -1157,7 +1209,7 @@ El [Sprint 9](#sprint-9) va de último porque endurece lo que ya existe. No es r
 «funciona en mi computador» de «Gerencia lo aprobó y el taller lo tiene».
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [00](00-resumen-ejecutivo.md "00 · Resumen ejecutivo") · [01](01-vision-y-alcance.md "01 · Visión y alcance") · [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [04](04-modelo-de-datos.md "04 · Modelo de datos") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [09](09-plan-de-implantacion.md "09 · Plan de implantación") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [11](11-riesgos-y-proteccion-de-datos.md "11 · Riesgos y protección de datos") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [13](13-respaldo-y-exportacion.md "13 · Respaldo y exportación") · [14](14-roadmap-e-ideas.md "14 · Roadmap e ideas de valor") · [16](16-base-de-datos-y-snapshots.md "16 · Base de datos: snapshots y datos de prueba") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [22](22-documentacion.md "22 · Documentación: versiones, estados y referencias") · [23](23-diagramas-de-casos-de-uso.md "23 · Diagramas de los casos de uso") · [Contrato](../contrato/README.md "Contrato de la API · v0.37.0") · [ADR-011](adr/ADR-011-stack-flutter-dart.md "ADR-011 · Stack: Flutter y Dart con API propia") · [ADR-012](adr/ADR-012-identidad-a-postgres.md "ADR-012 · La API propaga la identidad a PostgreSQL para que RLS siga juzgando") · [ADR-017](adr/ADR-017-api-en-java.md "ADR-017 · Stack: Flutter en el front, Java con Spring Boot en la API") · [ADR-024](adr/ADR-024-java-25-y-gradle.md "ADR-024 · Java 25, Gradle y Spring Boot 4 en la API") · [ADR-025](adr/ADR-025-cuatro-repositorios.md "ADR-025 · Cuatro repositorios: la base de datos sale de la API") · [ADR-026](adr/ADR-026-railway-al-final.md "ADR-026 · Railway aloja la API y el front, y el despliegue va al final del desarrollo") · [ADR-027](adr/ADR-027-documentacion-versionada.md "ADR-027 · La documentación se versiona, se fecha y se enlaza, y la integración continua lo verifica") · [ADR-028](adr/ADR-028-un-commit-por-tarea.md "ADR-028 · Cada tarea hecha es un commit, y el commit explica por qué") · [ADR-029](adr/ADR-029-esquema-por-etiqueta.md "ADR-029 · El esquema llega a la API por etiqueta, y la integración continua lo levanta con Supabase") · [ADR-031](adr/ADR-031-commit-de-256-caracteres.md "ADR-031 · El mensaje de commit cabe en 256 caracteres") · [ADR-032](adr/ADR-032-railway-en-dev-ahora.md "ADR-032 · Railway aloja dev desde ahora, y los otros tres ambientes siguen al final") · [ADR-033](adr/ADR-033-service-role-solo-en-auth.md "ADR-033 · La clave de servicio entra, pero solo para crear identidades") · [ADR-034](adr/ADR-034-la-version-sube-en-cada-pr.md "ADR-034 · La versión sube un paso en cada PR, y la integración continua lo exige") · [ADR-037](adr/ADR-037-el-pr-se-abre-a-pedido.md "ADR-037 · La rama sale de la base al día, y el PR se abre a pedido y sin conflictos") · [ADR-038](adr/ADR-038-la-pila-local-se-orquesta-desde-prisma-db.md "ADR-038 · La pila local se orquesta desde emprende_db, y cada receta se apunta desde su .env") · [ADR-040](adr/ADR-040-rama-feature-y-pr-autorizado.md "ADR-040 · Toda rama empieza por feature/, y el PR se abre solo con autorización expresa, trayendo entonces la base") · [ADR-041](adr/ADR-041-cuatro-lineas-por-parrafo.md "ADR-041 · Un párrafo de código o de commit tiene cuatro líneas como máximo") · [ADR-043](adr/ADR-043-dependencias-solo-hacia-atras.md "ADR-043 · Una tarea solo depende de tareas anteriores") · [ADR-044](adr/ADR-044-dos-ambientes-desplegados.md "ADR-044 · Dos ambientes desplegados, dev y prod, y qa y uat como etapas de la tubería") · [ADR-045](adr/ADR-045-pre-prod-y-prod-en-otro-repositorio.md "ADR-045 · El ambiente alojado al final se llama pre-prod, y prod vive en otro repositorio") · [ADR-046](adr/ADR-046-pre-prod-se-construye-desde-su-rama.md "ADR-046 · pre-prod se construye desde su rama, como dev, y es la última etapa de la tubería") · [ADR-047](adr/ADR-047-el-respaldo-y-la-auditoria-entran-al-plan.md "ADR-047 · El respaldo con manifiesto y la auditoría completa entran al Sprint 8") · [ADR-049](adr/ADR-049-sin-docs-clave-swagger-toma-la-clave-de-gerencia.md "ADR-049 · Sin DOCS_CLAVE, Swagger toma PREPROD_GERENCIA_CLAVE") · [ADR-050](adr/ADR-050-main-vuelve-a-ser-la-ultima-etapa.md "ADR-050 · main vuelve a ser la última etapa, y pre-prod entra en ella por PR") · [ADR-052](adr/ADR-052-la-entrega-del-release-a-prod.md "ADR-052 · La entrega del release a prod va a un repositorio espejo del taller, la dispara una persona y no recompila nada") · [ADR-053](adr/ADR-053-se-quita-pre-prod-y-uat-se-despliega.md "ADR-053 · Se quita pre-prod, y uat pasa a ser el segundo ambiente desplegado") · [ADR-054](adr/ADR-054-la-entrega-va-al-monorepo-de-producto.md "ADR-054 · La entrega va una vez al monorepo de producto, y cada emprendimiento la adopta desde su copia") · [ADR-059](adr/ADR-059-etiquetas-con-esquema-y-release-en-main.md "ADR-059 · Toda etiqueta sigue un esquema que se verifica, y el release se publica al llegar a main") · [ADR-066](adr/ADR-066-la-clave-de-servicio-sube-el-respaldo-programado.md "ADR-066 · La clave de servicio también sube el respaldo que nadie pidió") · [ADR-067](adr/ADR-067-el-plan-no-tiene-carriles.md "ADR-067 · El plan no tiene carriles: cada tarea dice dónde vive") · [ADR-068](adr/ADR-068-los-sprints-cerrados-no-reciben-tareas.md "ADR-068 · Los sprints del 0 al 10 están cerrados, y una tarea nueva abre un sprint nuevo") · [ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md "ADR-071 · El privilegio que la base le concede a la API es del tamaño de su uso") · [CLAUDE](../CLAUDE.md "CLAUDE.md") · [README](../scripts/docs/README.md "Herramienta de documentación")
+**🔗 Referenciado desde:** [00](00-resumen-ejecutivo.md "00 · Resumen ejecutivo") · [01](01-vision-y-alcance.md "01 · Visión y alcance") · [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [04](04-modelo-de-datos.md "04 · Modelo de datos") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [09](09-plan-de-implantacion.md "09 · Plan de implantación") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [11](11-riesgos-y-proteccion-de-datos.md "11 · Riesgos y protección de datos") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [13](13-respaldo-y-exportacion.md "13 · Respaldo y exportación") · [14](14-roadmap-e-ideas.md "14 · Roadmap e ideas de valor") · [16](16-base-de-datos-y-snapshots.md "16 · Base de datos: snapshots y datos de prueba") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [22](22-documentacion.md "22 · Documentación: versiones, estados y referencias") · [23](23-diagramas-de-casos-de-uso.md "23 · Diagramas de los casos de uso") · [Contrato](../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-011](adr/ADR-011-stack-flutter-dart.md "ADR-011 · Stack: Flutter y Dart con API propia") · [ADR-012](adr/ADR-012-identidad-a-postgres.md "ADR-012 · La API propaga la identidad a PostgreSQL para que RLS siga juzgando") · [ADR-017](adr/ADR-017-api-en-java.md "ADR-017 · Stack: Flutter en el front, Java con Spring Boot en la API") · [ADR-024](adr/ADR-024-java-25-y-gradle.md "ADR-024 · Java 25, Gradle y Spring Boot 4 en la API") · [ADR-025](adr/ADR-025-cuatro-repositorios.md "ADR-025 · Cuatro repositorios: la base de datos sale de la API") · [ADR-026](adr/ADR-026-railway-al-final.md "ADR-026 · Railway aloja la API y el front, y el despliegue va al final del desarrollo") · [ADR-027](adr/ADR-027-documentacion-versionada.md "ADR-027 · La documentación se versiona, se fecha y se enlaza, y la integración continua lo verifica") · [ADR-028](adr/ADR-028-un-commit-por-tarea.md "ADR-028 · Cada tarea hecha es un commit, y el commit explica por qué") · [ADR-029](adr/ADR-029-esquema-por-etiqueta.md "ADR-029 · El esquema llega a la API por etiqueta, y la integración continua lo levanta con Supabase") · [ADR-031](adr/ADR-031-commit-de-256-caracteres.md "ADR-031 · El mensaje de commit cabe en 256 caracteres") · [ADR-032](adr/ADR-032-railway-en-dev-ahora.md "ADR-032 · Railway aloja dev desde ahora, y los otros tres ambientes siguen al final") · [ADR-033](adr/ADR-033-service-role-solo-en-auth.md "ADR-033 · La clave de servicio entra, pero solo para crear identidades") · [ADR-034](adr/ADR-034-la-version-sube-en-cada-pr.md "ADR-034 · La versión sube un paso en cada PR, y la integración continua lo exige") · [ADR-037](adr/ADR-037-el-pr-se-abre-a-pedido.md "ADR-037 · La rama sale de la base al día, y el PR se abre a pedido y sin conflictos") · [ADR-038](adr/ADR-038-la-pila-local-se-orquesta-desde-prisma-db.md "ADR-038 · La pila local se orquesta desde emprende_db, y cada receta se apunta desde su .env") · [ADR-040](adr/ADR-040-rama-feature-y-pr-autorizado.md "ADR-040 · Toda rama empieza por feature/, y el PR se abre solo con autorización expresa, trayendo entonces la base") · [ADR-041](adr/ADR-041-cuatro-lineas-por-parrafo.md "ADR-041 · Un párrafo de código o de commit tiene cuatro líneas como máximo") · [ADR-043](adr/ADR-043-dependencias-solo-hacia-atras.md "ADR-043 · Una tarea solo depende de tareas anteriores") · [ADR-044](adr/ADR-044-dos-ambientes-desplegados.md "ADR-044 · Dos ambientes desplegados, dev y prod, y qa y uat como etapas de la tubería") · [ADR-045](adr/ADR-045-pre-prod-y-prod-en-otro-repositorio.md "ADR-045 · El ambiente alojado al final se llama pre-prod, y prod vive en otro repositorio") · [ADR-046](adr/ADR-046-pre-prod-se-construye-desde-su-rama.md "ADR-046 · pre-prod se construye desde su rama, como dev, y es la última etapa de la tubería") · [ADR-047](adr/ADR-047-el-respaldo-y-la-auditoria-entran-al-plan.md "ADR-047 · El respaldo con manifiesto y la auditoría completa entran al Sprint 8") · [ADR-049](adr/ADR-049-sin-docs-clave-swagger-toma-la-clave-de-gerencia.md "ADR-049 · Sin DOCS_CLAVE, Swagger toma PREPROD_GERENCIA_CLAVE") · [ADR-050](adr/ADR-050-main-vuelve-a-ser-la-ultima-etapa.md "ADR-050 · main vuelve a ser la última etapa, y pre-prod entra en ella por PR") · [ADR-052](adr/ADR-052-la-entrega-del-release-a-prod.md "ADR-052 · La entrega del release a prod va a un repositorio espejo del taller, la dispara una persona y no recompila nada") · [ADR-053](adr/ADR-053-se-quita-pre-prod-y-uat-se-despliega.md "ADR-053 · Se quita pre-prod, y uat pasa a ser el segundo ambiente desplegado") · [ADR-054](adr/ADR-054-la-entrega-va-al-monorepo-de-producto.md "ADR-054 · La entrega va una vez al monorepo de producto, y cada emprendimiento la adopta desde su copia") · [ADR-059](adr/ADR-059-etiquetas-con-esquema-y-release-en-main.md "ADR-059 · Toda etiqueta sigue un esquema que se verifica, y el release se publica al llegar a main") · [ADR-066](adr/ADR-066-la-clave-de-servicio-sube-el-respaldo-programado.md "ADR-066 · La clave de servicio también sube el respaldo que nadie pidió") · [ADR-067](adr/ADR-067-el-plan-no-tiene-carriles.md "ADR-067 · El plan no tiene carriles: cada tarea dice dónde vive") · [ADR-068](adr/ADR-068-los-sprints-cerrados-no-reciben-tareas.md "ADR-068 · Los sprints del 0 al 10 están cerrados, y una tarea nueva abre un sprint nuevo") · [ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md "ADR-071 · El privilegio que la base le concede a la API es del tamaño de su uso") · [ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md "ADR-080 · Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras") · [CLAUDE](../CLAUDE.md "CLAUDE.md") · [README](../scripts/docs/README.md "Herramienta de documentación")
 <!-- /generado:referenciado-desde -->
 
 ---

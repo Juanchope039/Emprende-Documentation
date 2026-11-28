@@ -118,5 +118,5 @@ leen y se escriben a medias: de `usuarios` la API escribe la ficha y no el tipo 
 ---
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [04](../04-modelo-de-datos.md "04 · Modelo de datos") · [08](../08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [12](../12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [ADR-070](ADR-070-las-migraciones-las-aplica-la-tuberia.md "ADR-070 · Las migraciones las aplica la tubería, no una persona")
+**🔗 Referenciado desde:** [04](../04-modelo-de-datos.md "04 · Modelo de datos") · [08](../08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [12](../12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [ADR-070](ADR-070-las-migraciones-las-aplica-la-tuberia.md "ADR-070 · Las migraciones las aplica la tubería, no una persona") · [ADR-080](ADR-080-la-busqueda-en-las-listas-que-crecen.md "ADR-080 · Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras") · [ADR-081](ADR-081-los-ajustes-son-de-la-persona.md "ADR-081 · Los ajustes son de cada persona, se guardan en la base y los cambia ella misma")
 <!-- /generado:referenciado-desde -->

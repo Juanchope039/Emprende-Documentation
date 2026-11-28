@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [7.0.3](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-04 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
+| [7.1.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
 
 Base de datos PostgreSQL sobre Supabase. **Solo escritura: nada se elimina jamás.**
 
@@ -100,6 +100,7 @@ erDiagram
 | 31 | `horas_limite_config` | El límite de horas de una semana que define Gerencia | ✅ |
 | 32 | `respaldo_programacion` | Cada cuánto se genera solo el respaldo: una fila por elección ([13 §6](13-respaldo-y-exportacion.md#6-programación-automática)) | ✅ |
 | 33 | `respaldo_pendiente` | El mes que la programación dice que toca respaldar, y con qué archivo quedó ([13 §6](13-respaldo-y-exportacion.md#6-programación-automática)) | ✅ |
+| 34 | `ajustes_de_usuario` | Los ajustes de cada persona, como si usa el filtrado rápido ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md)) | ✅ |
 
 *Sensible = el acceso a la tabla está restringido por Row Level Security ([§7](#7-seguridad-por-tipo-de-usuario-rls)). En la mayoría eso
 significa «solo Gerencia», pero no en todas: en `usuarios`, `empleados`, `nomina_periodos`,
@@ -1445,6 +1446,97 @@ leer sin ser alguien: sin identidad no hay con qué abrir la transacción que la
 ([ADR-066](adr/ADR-066-la-clave-de-servicio-sube-el-respaldo-programado.md)).
 
 **No la lee Operación, ni para mirar** ([§7](#7-seguridad-por-tipo-de-usuario-rls)), por la misma razón que la programación.
+
+---
+
+### 4.16 Los ajustes de cada persona
+
+```sql
+CREATE TABLE ajustes_de_usuario (
+  usuario_id     UUID NOT NULL
+                   CONSTRAINT ajustes_de_usuario_usuario_id_fkey
+                     REFERENCES usuarios(id),
+  clave          TEXT NOT NULL
+                   CONSTRAINT ajustes_de_usuario_clave_valida
+                     CHECK (clave IN ('busqueda_rapida')),
+  valor          BOOLEAN NOT NULL,
+  actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY (usuario_id, clave)
+);
+
+ALTER TABLE ajustes_de_usuario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ajustes_de_usuario FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY ajustes_de_usuario_lectura ON ajustes_de_usuario
+  FOR SELECT TO authenticated USING (usuario_id = auth.uid());
+CREATE POLICY ajustes_de_usuario_escritura ON ajustes_de_usuario
+  FOR ALL TO authenticated
+  USING (usuario_id = auth.uid()) WITH CHECK (usuario_id = auth.uid());
+
+CREATE TRIGGER tr_auditar_ajustes_de_usuario
+  AFTER INSERT OR UPDATE ON ajustes_de_usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_auditar();
+```
+
+**Solo la propia fila, también para Gerencia** ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md)). Un ajuste cambia cómo le funciona la
+aplicación a una persona, y nadie más tiene por qué leerlo ni cambiarlo. La tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2) escribe la
+comprobación en `verificar-base.sql` y la ve fallar quitando la política.
+
+**Una fila por persona y ajuste, y la ausencia es el valor por omisión.** El valor por omisión vive
+en la API, junto a la lista de claves: la búsqueda rápida viene apagada. Por eso la tabla nace
+vacía y no lleva semilla.
+
+**Lo que la tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2) tiene que ver fallar**, con dos sesiones reales: que una persona no lee la
+fila de otra (cero filas) ni la cambia (`42501`), que sin identidad no se lee ni se escribe nada,
+que una clave fuera de la lista choca con el CHECK (`23514`), y que la fila de una persona
+desactivada sigue sin verse desde otra sesión.
+
+**La clave sale de una lista cerrada**, `ajustes_de_usuario_clave_valida`, y un ajuste nuevo es tirar
+y volver a crear ese CHECK con el mismo nombre. El `valor` es booleano mientras todos los ajustes lo
+sean; uno que no lo sea pide otra columna y su ADR.
+
+**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee las cuatro columnas e inserta y
+actualiza `valor` y `actualizado_en`. Nada se borra: apagar un ajuste es un `UPDATE`.
+
+---
+
+### 4.17 Las búsquedas: la función que normaliza y sus índices
+
+```sql
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;
+
+CREATE OR REPLACE FUNCTION fn_normalizar(texto TEXT)
+  RETURNS TEXT
+  LANGUAGE sql IMMUTABLE PARALLEL SAFE
+  SECURITY DEFINER SET search_path = public, pg_temp
+AS $$ SELECT lower(extensions.unaccent('extensions.unaccent'::regdictionary, texto)) $$;
+
+CREATE INDEX idx_clientes_busqueda ON clientes
+  USING gin (to_tsvector('simple', fn_normalizar(nombre))) WHERE anulado_en IS NULL;
+CREATE INDEX idx_clientes_prefijo ON clientes
+  (fn_normalizar(nombre) text_pattern_ops) WHERE anulado_en IS NULL;
+
+CREATE INDEX idx_productos_busqueda ON productos
+  USING gin (to_tsvector('simple', fn_normalizar(nombre))) WHERE activo AND anulado_en IS NULL;
+CREATE INDEX idx_productos_prefijo ON productos
+  (fn_normalizar(nombre) text_pattern_ops) WHERE activo AND anulado_en IS NULL;
+
+CREATE INDEX idx_pedidos_cliente ON pedidos
+  (cliente_id, fecha_pedido DESC) WHERE anulado_en IS NULL;
+```
+
+**`unaccent` no es `IMMUTABLE`, y sin eso no entra en un índice** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)). Con el diccionario
+nombrado en la llamada, el resultado ya no depende del `search_path`, y la función que lo envuelve
+se puede declarar inmutable. Lleva el molde de toda función, con su `REVOKE` y su `GRANT`.
+
+**El GIN atiende el filtrado rápido** con prefijos (`c:* & g:*`), que sirven con palabras de una
+letra. **El B-tree de prefijos atiende el buscador simple** y deja ordenar primero lo que empieza
+igual. Los dos son parciales: lo anulado no se busca, y un producto inactivo tampoco se ofrece.
+
+**El de `pedidos` es para el filtro por cliente de la lista**, que hoy recorre la tabla.
+
+**Cada índice se queda solo si su medición lo justifica** (tarea [12.5](08-plan-de-desarrollo.md#tarea-12-5)): el `EXPLAIN (ANALYZE,
+BUFFERS)` a 10.000 y 100.000 filas, antes y después, queda en el 16.
 
 ---
 
@@ -2911,7 +3003,7 @@ mismas reglas que la base— solo aguanta si esta prueba corre en cada despliegu
 capas que deciden se separan y ninguna avisa.
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [06](06-nomina-y-capacidad-de-pago.md "06 · Nómina y capacidad de pago") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [13](13-respaldo-y-exportacion.md "13 · Respaldo y exportación") · [16](16-base-de-datos-y-snapshots.md "16 · Base de datos: snapshots y datos de prueba") · [17](17-resiliencia-offline-y-cache.md "17 · Resiliencia, trabajo sin conexión y caché") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [23](23-diagramas-de-casos-de-uso.md "23 · Diagramas de los casos de uso") · [Contrato](../contrato/README.md "Contrato de la API · v0.37.0") · [ADR-010](adr/ADR-010-almacenamiento-contrasenas.md "ADR-010 · Almacenamiento de contraseñas: hashing delegado con salt por usuario") · [ADR-012](adr/ADR-012-identidad-a-postgres.md "ADR-012 · La API propaga la identidad a PostgreSQL para que RLS siga juzgando") · [ADR-020](adr/ADR-020-idempotencia.md "ADR-020 · Idempotencia obligatoria en toda escritura") · [ADR-029](adr/ADR-029-esquema-por-etiqueta.md "ADR-029 · El esquema llega a la API por etiqueta, y la integración continua lo levanta con Supabase") · [ADR-033](adr/ADR-033-service-role-solo-en-auth.md "ADR-033 · La clave de servicio entra, pero solo para crear identidades") · [ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md "ADR-071 · El privilegio que la base le concede a la API es del tamaño de su uso") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
+**🔗 Referenciado desde:** [02](02-casos-de-uso.md "02 · Casos de uso") · [03](03-requisitos-y-bdd.md "03 · Requisitos, reglas de negocio y escenarios BDD") · [06](06-nomina-y-capacidad-de-pago.md "06 · Nómina y capacidad de pago") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [13](13-respaldo-y-exportacion.md "13 · Respaldo y exportación") · [16](16-base-de-datos-y-snapshots.md "16 · Base de datos: snapshots y datos de prueba") · [17](17-resiliencia-offline-y-cache.md "17 · Resiliencia, trabajo sin conexión y caché") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [23](23-diagramas-de-casos-de-uso.md "23 · Diagramas de los casos de uso") · [Contrato](../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-010](adr/ADR-010-almacenamiento-contrasenas.md "ADR-010 · Almacenamiento de contraseñas: hashing delegado con salt por usuario") · [ADR-012](adr/ADR-012-identidad-a-postgres.md "ADR-012 · La API propaga la identidad a PostgreSQL para que RLS siga juzgando") · [ADR-020](adr/ADR-020-idempotencia.md "ADR-020 · Idempotencia obligatoria en toda escritura") · [ADR-029](adr/ADR-029-esquema-por-etiqueta.md "ADR-029 · El esquema llega a la API por etiqueta, y la integración continua lo levanta con Supabase") · [ADR-033](adr/ADR-033-service-role-solo-en-auth.md "ADR-033 · La clave de servicio entra, pero solo para crear identidades") · [ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md "ADR-071 · El privilegio que la base le concede a la API es del tamaño de su uso") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
 <!-- /generado:referenciado-desde -->
 
 ---

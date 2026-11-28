@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [3.1.3](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/20-contrato-de-api.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-15 | 2026-10-30 | [Contrato](INDICE.md#etiqueta-contrato) · [API](INDICE.md#etiqueta-api) · [Front](INDICE.md#etiqueta-front) |
+| [3.2.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/20-contrato-de-api.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-15 | 2026-11-28 | [Contrato](INDICE.md#etiqueta-contrato) · [API](INDICE.md#etiqueta-api) · [Front](INDICE.md#etiqueta-front) |
 
 Qué forma tiene toda respuesta de `emprende_api`, cómo se numeran los errores y qué cabeceras lleva
 cada petición. Es el documento de referencia para quien vaya a construir o a consumir la API.
@@ -360,6 +360,7 @@ sería mentir— ni `42200`, que es para datos que llegan bien formados y no pas
 | `teclado` es `numerico` o `texto` | Y no viaja en `fecha`, `lista` ni `casilla`, que se eligen y no abren teclado; una `clave` abre el de texto y un `numero`, el numérico |
 | **Una `lista` trae `opciones` o `origen`, nunca los dos ni ninguno** | Las opciones fijas —el tipo de una cuenta— viajan en el descriptor. Las que salen de datos —la categoría madre— dicen de qué ruta salen: una consulta del contrato, bajo `/api/v0/consultas/…`, cuya `data` es una lista de objetos con `id` y `nombre`, y el `id` es el valor. **El front no decide ni los valores ni a dónde pedirlos**, y la API vuelve a comprobar que lo elegido está entre ellos |
 | **Una elección puede cambiar qué campos trae el formulario**, y entonces la petición la lleva | `{"nombre": "movimiento", "tipo": "transferencia"}` contesta con el medio de pago de origen y el de destino; sin `tipo`, o con cualquier otro, contesta con uno solo. La elección viaja tal como la hizo quien registra, y **quien decide qué campos aplican sigue siendo la API**: el front vuelve a pedir el formulario y pinta lo que llegue, sin esconder nada por su cuenta ([§4.4](#44-las-reglas-que-caben-y-por-qué-no-caben-más)). Una elección que el formulario no conoce se ignora, no responde error |
+| **Una `lista` que crece trae además `busqueda`**, con su `ruta` y su `minimo` | Clientes y productos se buscan escribiendo ([§4.5](#45-las-listas-que-crecen-se-buscan-escribiendo)). El `origen` sigue viajando, porque sin señal el campo vuelve al desplegable con lo que haya en la caché, y un front que no conoce `busqueda` pinta el desplegable de siempre |
 | `mensajes` trae un texto **por cada regla que el campo tiene** | Es el mismo texto que llega en `data.errores` cuando esa regla falla en el servidor ([§8.2](#82-los-datos-no-pasan-las-reglas--42200)), y la prueba `DescriptorContraValidacionTest` lo compara palabra por palabra |
 
 ### 4.4 Las reglas que caben, y por qué no caben más
@@ -399,6 +400,46 @@ ninguno, que la cantidad no sea positiva o que el producto ya no esté en el cat
 API con su código y su aviso en `data.errores`, igual que las reglas de arriba. Lo único que cambia
 es quién dibuja la caja.
 
+### 4.5 Las listas que crecen se buscan escribiendo
+
+> **Construcción: acordado** en el contrato `v0.38.0` (tarea [12.1](08-plan-de-desarrollo.md#tarea-12-1), [ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)). La base lo prepara con
+> la tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2), la API lo construye con la 12.3 y el front lo pinta con la 12.4.
+
+Elegir a «Carlos Garzón» entre miles de clientes no cabe en un desplegable. Por eso el campo que
+trae `busqueda` se pinta como un cuadro donde se escribe, y cada texto que cumple el `minimo` va a
+la `ruta`, que es una consulta como cualquier otra:
+
+```http
+POST /api/v0/consultas/clientes/busqueda HTTP/1.1
+Content-Type: application/json
+Idempotency-Key: 5f2c9b1e-7a40-4d3e-8c61-2b9e0f4a7d15
+
+{ "texto": "ca gar", "limite": 20 }
+```
+
+La respuesta trae `modo`, `resultados` y `hayMas`. **El modo lo decide la API**, no el front:
+
+| Texto, ya recortado | Modo | Qué encuentra |
+|---|---|---|
+| Dos palabras o más, y 3 caracteres o más contando el espacio, con el filtrado rápido encendido en «Mis ajustes»: «c g», «ca gar» | `rapido` | Cada palabra es el comienzo de alguna palabra del registro, en cualquier orden, sin tildes ni mayúsculas |
+| Una sola palabra de 3 letras o más: «garzon» | `simple` | La palabra es el comienzo de alguna palabra del registro |
+| Dos palabras o más, con el filtrado rápido apagado, que es como viene: «carlos gar» | `simple` | El texto entero es el comienzo del nombre, y su primera palabra necesita 3 letras: «c g» responde como la fila de abajo |
+| Menos de 3 caracteres: «cg», «ca» | — | Nada: responde `422` con `42200` y el aviso en `data.errores` |
+
+- **Recortar es contar como espacio lo que no es letra ni número, quitar los espacios de los bordes
+  y contar varios seguidos como uno.** «c&g» busca como «c g». El front recorta igual para no
+  preguntar de más, pero la API lo vuelve a hacer y es la que juzga.
+- **Lo que se elige de la caché sin señal es una sugerencia**: la escritura que lo usa se vuelve a
+  validar al llegar: un cliente anulado responde `42232` sobre `clienteId`, como hoy.
+- **Llegan como máximo 20**, y `hayMas` dice si quedaron otros: primero lo que coincide en orden
+  desde la primera palabra, después lo demás por nombre. Lo anulado no sale.
+- **El front espera 300 ms entre teclas** y descarta la respuesta de un texto que ya cambió.
+
+**Los ajustes de la persona** viven al lado de la sesión ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md)): `POST /api/v0/consultas/mis-ajustes`
+dice qué ajustes hay, con su etiqueta, su descripción y su valor, y
+`PUT /api/v0/sesiones/actual/ajustes/{clave}` cambia uno, con `{ "valor": false }`. Una clave que
+no existe responde `404` con `40400`.
+
 ---
 
 ## 5. Idempotencia
@@ -425,6 +466,11 @@ y su respuesta trae secretos que no deben quedar guardados en la tabla de idempo
 > filtro de esta cabecera ([§5.5](#55-la-regla-que-hace-que-esto-sea-real-y-no-decorativo)), así que una ruta exenta se queda sin ella y toda consulta suya
 > viajaría sin identidad. En las tres exentas la abre el adaptador del caso de uso, que es donde por
 > fin se sabe quién pregunta: [`07-arquitectura.md`](07-arquitectura.md) [§7.2](07-arquitectura.md#72-la-solución-obligatoria) y [T-02](12-pruebas-y-calidad.md#t-02).
+
+**Las búsquedas exigen la clave, pero no se guardan** ([ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md)). Una ruta bajo
+`/api/v0/consultas/` que termina en `/busqueda` se valida como cualquier otra y el filtro le abre su
+transacción con identidad, pero no deja fila en la tabla de idempotencia: preguntar mientras se
+escribe no tiene efecto que deduplicar, y por eso esas rutas no listan `40901` ni `40902`.
 
 > **La clave la genera el front en el momento en que la persona decide la acción**, no en cada
 > reintento. Es la diferencia entre «reintentar esta acción» y «hacer otra acción igual»: si la
@@ -859,7 +905,7 @@ firma se arma igual que en una escritura, con `sha256` del cuerpo vacío; y esta
 | Con qué configuración corre cada ambiente y cómo se publica | [`19-ambientes-y-entrega.md`](19-ambientes-y-entrega.md) |
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [04](04-modelo-de-datos.md "04 · Modelo de datos") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [15](15-glosario.md "15 · Glosario") · [17](17-resiliencia-offline-y-cache.md "17 · Resiliencia, trabajo sin conexión y caché") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [Contrato](../contrato/README.md "Contrato de la API · v0.37.0") · [ADR-030](adr/ADR-030-contrato-sin-get.md "ADR-030 · El contrato no usa GET: toda operación viaja por POST bajo /api/v0") · [ADR-042](adr/ADR-042-la-version-del-documento-es-la-de-la-api.md "ADR-042 · El documento OpenAPI declara la versión de la API, y la del contrato viaja en x-prisma-contrato") · [ADR-049](adr/ADR-049-sin-docs-clave-swagger-toma-la-clave-de-gerencia.md "ADR-049 · Sin DOCS_CLAVE, Swagger toma PREPROD_GERENCIA_CLAVE") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
+**🔗 Referenciado desde:** [04](04-modelo-de-datos.md "04 · Modelo de datos") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [15](15-glosario.md "15 · Glosario") · [17](17-resiliencia-offline-y-cache.md "17 · Resiliencia, trabajo sin conexión y caché") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [Contrato](../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-030](adr/ADR-030-contrato-sin-get.md "ADR-030 · El contrato no usa GET: toda operación viaja por POST bajo /api/v0") · [ADR-042](adr/ADR-042-la-version-del-documento-es-la-de-la-api.md "ADR-042 · El documento OpenAPI declara la versión de la API, y la del contrato viaja en x-prisma-contrato") · [ADR-049](adr/ADR-049-sin-docs-clave-swagger-toma-la-clave-de-gerencia.md "ADR-049 · Sin DOCS_CLAVE, Swagger toma PREPROD_GERENCIA_CLAVE") · [CLAUDE](../CLAUDE.md "CLAUDE.md")
 <!-- /generado:referenciado-desde -->
 
 ---
