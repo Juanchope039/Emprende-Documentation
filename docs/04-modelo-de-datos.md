@@ -1455,7 +1455,7 @@ leer sin ser alguien: sin identidad no hay con qué abrir la transacción que la
 CREATE TABLE ajustes_de_usuario (
   id             UUID NOT NULL DEFAULT gen_random_uuid()
                    CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY,
-  usuario_id     UUID NOT NULL
+  usuario_id     UUID NOT NULL DEFAULT auth.uid()
                    CONSTRAINT ajustes_de_usuario_usuario_id_fkey
                      REFERENCES usuarios(id),
   clave          TEXT NOT NULL
@@ -1505,9 +1505,16 @@ desactivada sigue sin verse desde otra sesión.
 y volver a crear ese CHECK con el mismo nombre. El `valor` es booleano mientras todos los ajustes lo
 sean; uno que no lo sea pide otra columna y su ADR.
 
-**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee la tabla, inserta `usuario_id`,
-`clave` y `valor`, y actualiza `valor` y `actualizado_en`. El `usuario_id` lo pone `auth.uid()`, nunca
-la petición. Nada se borra: apagar un ajuste es un `UPDATE`.
+**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee la tabla, inserta solo `clave` y
+`valor`, y actualiza solo `valor` y `actualizado_en`. Nada se borra: apagar un ajuste es un `UPDATE`.
+
+**El `usuario_id` lo pone la base, no la petición.** Lo llena el `DEFAULT auth.uid()`, y la columna
+no se concede para insertar: nombrarla da `42501` aunque traiga la propia identidad. La política de
+escritura sigue debajo como segunda barrera. Lo pidió quien dirige el 2026-11-28, y llega con el
+esquema 0.29.1, porque la 0.29.0 ya estaba en `develop`.
+
+**Ningún camino lateral borra.** Ninguna función del esquema borra ajustes ni entradas de
+`auditoria`, y Gerencia puede leer el historial pero no cambiarlo ni borrarlo: lo prueban la 12.2 y la 2.16.
 
 ---
 
