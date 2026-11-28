@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [7.1.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
+| [8.0.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
 
 Base de datos PostgreSQL sobre Supabase. **Solo escritura: nada se elimina jamás.**
 
@@ -1453,6 +1453,8 @@ leer sin ser alguien: sin identidad no hay con qué abrir la transacción que la
 
 ```sql
 CREATE TABLE ajustes_de_usuario (
+  id             UUID NOT NULL DEFAULT gen_random_uuid()
+                   CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY,
   usuario_id     UUID NOT NULL
                    CONSTRAINT ajustes_de_usuario_usuario_id_fkey
                      REFERENCES usuarios(id),
@@ -1461,7 +1463,7 @@ CREATE TABLE ajustes_de_usuario (
                      CHECK (clave IN ('busqueda_rapida')),
   valor          BOOLEAN NOT NULL,
   actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY (usuario_id, clave)
+  CONSTRAINT ajustes_de_usuario_una_por_clave UNIQUE (usuario_id, clave)
 );
 
 ALTER TABLE ajustes_de_usuario ENABLE ROW LEVEL SECURITY;
@@ -1482,6 +1484,14 @@ CREATE TRIGGER tr_auditar_ajustes_de_usuario
 aplicación a una persona, y nadie más tiene por qué leerlo ni cambiarlo. La tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2) escribe la
 comprobación en `verificar-base.sql` y la ve fallar quitando la política.
 
+**Lleva `id` aunque se busque por la pareja.** `fn_auditar` anota `NEW.id`, y sin esa columna cada
+`INSERT` caería con `42703`. La pareja queda única con `ajustes_de_usuario_una_por_clave`, que es lo
+que usa el `ON CONFLICT` de la API.
+
+**La auditoría sí la ve Gerencia**, como la de cualquier tabla ([ADR-005](adr/ADR-005-auditoria-por-triggers.md)): el historial de quién
+cambió qué ajuste está en «Auditoría». Lo que no puede es leer el ajuste ni cambiarlo. Lo decidió
+quien dirige el 2026-11-28.
+
 **Una fila por persona y ajuste, y la ausencia es el valor por omisión.** El valor por omisión vive
 en la API, junto a la lista de claves: la búsqueda rápida viene apagada. Por eso la tabla nace
 vacía y no lleva semilla.
@@ -1495,8 +1505,9 @@ desactivada sigue sin verse desde otra sesión.
 y volver a crear ese CHECK con el mismo nombre. El `valor` es booleano mientras todos los ajustes lo
 sean; uno que no lo sea pide otra columna y su ADR.
 
-**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee las cuatro columnas e inserta y
-actualiza `valor` y `actualizado_en`. Nada se borra: apagar un ajuste es un `UPDATE`.
+**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee la tabla, inserta `usuario_id`,
+`clave` y `valor`, y actualiza `valor` y `actualizado_en`. El `usuario_id` lo pone `auth.uid()`, nunca
+la petición. Nada se borra: apagar un ajuste es un `UPDATE`.
 
 ---
 

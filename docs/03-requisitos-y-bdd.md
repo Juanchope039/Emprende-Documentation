@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [5.1.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/03-requisitos-y-bdd.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Requisitos](INDICE.md#etiqueta-requisitos) · [Calidad](INDICE.md#etiqueta-calidad) |
+| [5.2.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/03-requisitos-y-bdd.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Requisitos](INDICE.md#etiqueta-requisitos) · [Calidad](INDICE.md#etiqueta-calidad) |
 
 ---
 
@@ -461,7 +461,7 @@ Formato Gherkin tabulado. Cada escenario se convierte en una prueba automática.
 | <a id="bdd-106-3"></a>BDD-106-3 | Encenderlo cambia la búsqueda en el acto | Mi ajuste apagado | Lo enciendo en «Mis ajustes» y escribo «c g» | Carlos Garzón aparece, sin volver a entrar |
 | <a id="bdd-106-4"></a>BDD-106-4 | Sin identidad no hay ajustes | Una petición a la base sin sesión | Intenta leer o escribir un ajuste | La base la rechaza con `42501` |
 | <a id="bdd-106-5"></a>BDD-106-5 | Una clave que no existe no deja rastro | Mi sesión | Pido cambiar `tema_oscuro` | La API responde `404` con `40400`, y la base queda como estaba; si la escritura llegara a la base, la rechazaría el CHECK `ajustes_de_usuario_clave_valida` |
-| <a id="bdd-106-6"></a>BDD-106-6 | Desactivar a una persona no expone sus ajustes | Una persona desactivada, con su ajuste guardado | Gerencia y Operación consultan los ajustes | Ninguna sesión los ve; si la reactivan, los suyos vuelven como estaban |
+| <a id="bdd-106-6"></a>BDD-106-6 | Desactivar a una persona no expone sus ajustes | Una persona desactivada, con su ajuste guardado | Gerencia y Operación consultan los ajustes | Ninguna sesión los lee ni los cambia, aunque Gerencia ve sus cambios en «Auditoría» como los de cualquier tabla; si la reactivan, los suyos vuelven como estaban |
 | <a id="bdd-106-7"></a>BDD-106-7 | El ajuste sigue a la persona | Enciendo el filtrado rápido en un computador | Cierro sesión y entro desde otro | Sigue encendido |
 | <a id="bdd-106-8"></a>BDD-106-8 | Dos dispositivos a la vez | Mi sesión abierta en el celular y en el computador | Lo enciendo en uno y lo apago en el otro casi al mismo tiempo | Queda el último cambio que llegó a la API, y el otro dispositivo lo enseña al abrir «Mis ajustes» o el siguiente formulario |
 
