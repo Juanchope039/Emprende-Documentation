@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [7.1.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
+| [8.0.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/docs/04-modelo-de-datos.md "Historial de cambios") | [✅ Vigente](22-documentacion.md#estados) | 2026-09-13 | 2026-11-28 | [Base de datos](INDICE.md#etiqueta-base-de-datos) · [Arquitectura](INDICE.md#etiqueta-arquitectura) |
 
 Base de datos PostgreSQL sobre Supabase. **Solo escritura: nada se elimina jamás.**
 
@@ -1453,7 +1453,9 @@ leer sin ser alguien: sin identidad no hay con qué abrir la transacción que la
 
 ```sql
 CREATE TABLE ajustes_de_usuario (
-  usuario_id     UUID NOT NULL
+  id             UUID NOT NULL DEFAULT gen_random_uuid()
+                   CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY,
+  usuario_id     UUID NOT NULL DEFAULT auth.uid()
                    CONSTRAINT ajustes_de_usuario_usuario_id_fkey
                      REFERENCES usuarios(id),
   clave          TEXT NOT NULL
@@ -1461,7 +1463,7 @@ CREATE TABLE ajustes_de_usuario (
                      CHECK (clave IN ('busqueda_rapida')),
   valor          BOOLEAN NOT NULL,
   actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT ajustes_de_usuario_pkey PRIMARY KEY (usuario_id, clave)
+  CONSTRAINT ajustes_de_usuario_una_por_clave UNIQUE (usuario_id, clave)
 );
 
 ALTER TABLE ajustes_de_usuario ENABLE ROW LEVEL SECURITY;
@@ -1482,6 +1484,14 @@ CREATE TRIGGER tr_auditar_ajustes_de_usuario
 aplicación a una persona, y nadie más tiene por qué leerlo ni cambiarlo. La tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2) escribe la
 comprobación en `verificar-base.sql` y la ve fallar quitando la política.
 
+**Lleva `id` aunque se busque por la pareja.** `fn_auditar` anota `NEW.id`, y sin esa columna cada
+`INSERT` caería con `42703`. La pareja queda única con `ajustes_de_usuario_una_por_clave`, que es lo
+que usa el `ON CONFLICT` de la API.
+
+**La auditoría sí la ve Gerencia**, como la de cualquier tabla ([ADR-005](adr/ADR-005-auditoria-por-triggers.md)): el historial de quién
+cambió qué ajuste está en «Auditoría». Lo que no puede es leer el ajuste ni cambiarlo. Lo decidió
+quien dirige el 2026-11-28.
+
 **Una fila por persona y ajuste, y la ausencia es el valor por omisión.** El valor por omisión vive
 en la API, junto a la lista de claves: la búsqueda rápida viene apagada. Por eso la tabla nace
 vacía y no lleva semilla.
@@ -1495,8 +1505,16 @@ desactivada sigue sin verse desde otra sesión.
 y volver a crear ese CHECK con el mismo nombre. El `valor` es booleano mientras todos los ajustes lo
 sean; uno que no lo sea pide otra columna y su ADR.
 
-**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee las cuatro columnas e inserta y
-actualiza `valor` y `actualizado_en`. Nada se borra: apagar un ajuste es un `UPDATE`.
+**La concesión es del tamaño del uso** ([ADR-071](adr/ADR-071-el-privilegio-es-del-tamano-del-uso.md)): `authenticated` lee la tabla, inserta solo `clave` y
+`valor`, y actualiza solo `valor` y `actualizado_en`. Nada se borra: apagar un ajuste es un `UPDATE`.
+
+**El `usuario_id` lo pone la base, no la petición.** Lo llena el `DEFAULT auth.uid()`, y la columna
+no se concede para insertar: nombrarla da `42501` aunque traiga la propia identidad. La política de
+escritura sigue debajo como segunda barrera. Lo pidió quien dirige el 2026-11-28, y llega con el
+esquema 0.29.1, porque la 0.29.0 ya estaba en `develop`.
+
+**Ningún camino lateral borra.** Ninguna función del esquema borra ajustes ni entradas de
+`auditoria`, y Gerencia puede leer el historial pero no cambiarlo ni borrarlo: lo prueban la 12.2 y la 2.16.
 
 ---
 
@@ -1509,7 +1527,11 @@ CREATE OR REPLACE FUNCTION fn_normalizar(texto TEXT)
   RETURNS TEXT
   LANGUAGE sql IMMUTABLE PARALLEL SAFE
   SECURITY DEFINER SET search_path = public, pg_temp
-AS $$ SELECT lower(extensions.unaccent('extensions.unaccent'::regdictionary, texto)) $$;
+AS $$
+  SELECT btrim(regexp_replace(
+           lower(extensions.unaccent('extensions.unaccent'::regdictionary, texto)),
+           '[^a-z0-9]+', ' ', 'g'))
+$$;
 
 CREATE INDEX idx_clientes_busqueda ON clientes
   USING gin (to_tsvector('simple', fn_normalizar(nombre))) WHERE anulado_en IS NULL;
@@ -1525,18 +1547,30 @@ CREATE INDEX idx_pedidos_cliente ON pedidos
   (cliente_id, fecha_pedido DESC) WHERE anulado_en IS NULL;
 ```
 
-**`unaccent` no es `IMMUTABLE`, y sin eso no entra en un índice** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)). Con el diccionario
-nombrado en la llamada, el resultado ya no depende del `search_path`, y la función que lo envuelve
-se puede declarar inmutable. Lleva el molde de toda función, con su `REVOKE` y su `GRANT`.
+**`fn_normalizar` es la definición canónica de lo que la búsqueda compara** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)): quita
+tildes y mayúsculas, vuelve espacio todo lo que no sea letra o número, junta los espacios y recorta
+los bordes. «  Col&San  » queda «col san». La API arma la consulta con lo que ella devuelve, así que
+el índice y la pregunta no pueden normalizar distinto. Lleva el molde de toda función.
 
-**El GIN atiende el filtrado rápido** con prefijos (`c:* & g:*`), que sirven con palabras de una
-letra. **El B-tree de prefijos atiende el buscador simple** y deja ordenar primero lo que empieza
-igual. Los dos son parciales: lo anulado no se busca, y un producto inactivo tampoco se ofrece.
+**`unaccent` es `STABLE`, y declararla inmutable es una promesa.** Con el diccionario nombrado en la
+llamada ya no depende del `search_path`, pero sí de las reglas del diccionario, que trae la imagen
+de PostgreSQL. Si esas reglas cambian, la migración que lo trae reconstruye los índices de aquí con
+`REINDEX`, y el bloque 12.2 de `verificar-base.sql` lo vigila con sus ejemplos en cada ambiente.
+
+**La clase `[^a-z0-9]` va escrita a mano y después de `unaccent` y `lower`**, no con `[:alnum:]`,
+que depende del locale de cada base. Una letra que el diccionario no conoce queda como espacio.
+
+**El GIN atiende los dos modos**: el filtrado rápido (`c:* & g:*`) y el buscador simple (`mar:*`),
+porque los dos piden el comienzo de alguna palabra, no del nombre. **El B-tree de prefijos solo
+sirve para ordenar primero lo que empieza igual**, y es el primero en salir si su medición no lo
+justifica. Los dos son parciales: lo anulado no se busca, y un producto inactivo no se ofrece.
 
 **El de `pedidos` es para el filtro por cliente de la lista**, que hoy recorre la tabla.
 
 **Cada índice se queda solo si su medición lo justifica** (tarea [12.5](08-plan-de-desarrollo.md#tarea-12-5)): el `EXPLAIN (ANALYZE,
-BUFFERS)` a 10.000 y 100.000 filas, antes y después, queda en el 16.
+BUFFERS)` a 10.000 y 100.000 filas, antes y después, queda en el 16. Que el plan use un índice no
+basta: tiene que bajar el tiempo, y lo que cueste en cada inserción y actualización entra en la
+cuenta.
 
 ---
 

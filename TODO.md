@@ -2,7 +2,7 @@
 
 | Versión | Estado | Creado | Actualizado | Etiquetas |
 |---|---|---|---|---|
-| [9.86.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/TODO.md "Historial de cambios") | [🔄 Vivo](docs/22-documentacion.md#estados) | 2026-09-16 | 2026-11-28 | [Plan](docs/INDICE.md#etiqueta-plan) · [Paralelo](docs/INDICE.md#etiqueta-paralelo) |
+| [9.87.0](https://github.com/Juanchope039/Emprende-Documentation/commits/main/TODO.md "Historial de cambios") | [🔄 Vivo](docs/22-documentacion.md#estados) | 2026-09-16 | 2026-11-28 | [Plan](docs/INDICE.md#etiqueta-plan) · [Paralelo](docs/INDICE.md#etiqueta-paralelo) |
 
 Lo hecho y lo pendiente, con los números de tarea del
 [plan de desarrollo](docs/08-plan-de-desarrollo.md). El plan dice **qué** hay que hacer, **en qué
@@ -60,8 +60,8 @@ herramienta compara el tablero con el plan y la verificación falla si alguna no
 | [Sprint 9](#sprint-9) · Promoción, PWA y endurecimiento | 17 | 15 | 0 | 2 | 1 |
 | [Sprint 10](#sprint-10) · La retroalimentación de Gerencia | 8 | 8 | 0 | 0 | 0 |
 | [Sprint 11](#sprint-11) · El privilegio mínimo de la API | 5 | 5 | 0 | 0 | 0 |
-| [Sprint 12](#sprint-12) · La búsqueda rápida, habilitable por persona | 5 | 1 | 0 | 4 | 7,5 |
-| **Total** | **184** | **178** | **0** | **6** | **8,5** |
+| [Sprint 12](#sprint-12) · La búsqueda rápida, habilitable por persona | 5 | 2 | 0 | 3 | 6 |
+| **Total** | **184** | **179** | **0** | **5** | **7** |
 <!-- /generado:plan-tablero -->
 
 ### 1.2 ✅ Hecho
@@ -244,20 +244,21 @@ de una misma fila se puede trabajar a la vez que lo de las demás.**
 <!-- generado:plan-listas-ya · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
 | Dónde | Pueden empezar hoy, porque todo lo que necesitan ya está hecho |
 |---|---|
-| **Base** | [12.2](docs/08-plan-de-desarrollo.md#tarea-12-2) |
+| **API** | [12.3](docs/08-plan-de-desarrollo.md#tarea-12-3) |
+| **Base** | [12.5](docs/08-plan-de-desarrollo.md#tarea-12-5) |
 | **Decisión** | [9.12](docs/08-plan-de-desarrollo.md#tarea-9-12) · [9.13](docs/08-plan-de-desarrollo.md#tarea-9-13) |
 <!-- /generado:plan-listas-ya -->
 
 ### 1.5 Cuánto falta
 
 <!-- generado:plan-restante · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-Quedan **6 tareas y 8,5 días de trabajo** de 184 tareas del plan.
+Quedan **5 tareas y 7 días de trabajo** de 184 tareas del plan.
 
 | Tareas a la vez | Desarrollo que falta | Con la estabilización |
 |:---:|---:|---:|
-| 1 | 1,1 semanas | **4,1 semanas** |
-| 2 | 1,1 semanas | **4,1 semanas** |
-| 3 | 1,2 semanas | **4,2 semanas** |
+| 1 | 0,9 semanas | **3,9 semanas** |
+| 2 | 0,8 semanas | **3,8 semanas** |
+| 3 | 0,9 semanas | **3,9 semanas** |
 <!-- /generado:plan-restante -->
 
 ### 1.6 Para destrabar, en orden de lo que más libera
@@ -1759,7 +1760,7 @@ cada persona decide en «Mis ajustes» si usa el filtrado rápido.
 - [x] [**12.1**](docs/08-plan-de-desarrollo.md#tarea-12-1) La especificación decide · Contrato — [ADR-080](docs/adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md), [ADR-081](docs/adr/ADR-081-los-ajustes-son-de-la-persona.md) y [ADR-082](docs/adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md), [RF-105](docs/03-requisitos-y-bdd.md#rf-105) y
       [RF-106](docs/03-requisitos-y-bdd.md#rf-106) con sus escenarios, la tabla en el 04, la pantalla en el 10 y en el mockup, y las
       rutas y el `busqueda` del descriptor en el contrato
-- [ ] [**12.2**](docs/08-plan-de-desarrollo.md#tarea-12-2) La base normaliza, indexa y guarda los ajustes · Base — `unaccent`,
+- [x] [**12.2**](docs/08-plan-de-desarrollo.md#tarea-12-2) La base normaliza, indexa y guarda los ajustes · Base — `unaccent`,
       `fn_normalizar`, los índices parciales y `ajustes_de_usuario` con «solo la propia fila»
 - [ ] [**12.3**](docs/08-plan-de-desarrollo.md#tarea-12-3) La API busca y lee los ajustes · API — `TextoDeBusqueda`, las búsquedas de
       clientes y productos, «Mis ajustes» y la exención del [ADR-082](docs/adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md)
