@@ -33,8 +33,9 @@ detalle está en el Spike
    identidad de la sesión. Ni Gerencia lee ni cambia los ajustes de otra persona. La concesión es
    del tamaño del uso ([ADR-071](ADR-071-el-privilegio-es-del-tamano-del-uso.md)), y la auditoría la escribe su trigger ([ADR-005](ADR-005-auditoria-por-triggers.md)).
 3. **El ajuste que no tiene fila vale lo que diga su valor por omisión**, que vive en la API junto a
-   la lista de claves. El de la búsqueda rápida viene **encendido**: quien no sabe que existe es
-   quien más lo necesita.
+   la lista de claves. El de la búsqueda rápida viene **apagado**: quien dirige lo fijó el
+   2026-11-28, para medir cómo se usa con quien lo enciende a propósito antes de ofrecerlo a todos.
+   Apagado, la persona tiene el buscador simple, no el desplegable.
 4. **La API dice qué ajustes hay y cuánto vale cada uno**, con `POST /api/v0/consultas/mis-ajustes`,
    y los cambia con `PUT /api/v0/sesiones/actual/ajustes/{clave}`, junto a la de cambiar la propia
    contraseña. Esa lleva `Idempotency-Key` como toda escritura. El front pinta lo que le llega: no
@@ -45,6 +46,12 @@ detalle está en el Spike
    pantalla de acceso, que es antes de saber quién es la persona; eso lo decide otra historia.
 7. **Sin señal, el panel enseña el último valor leído y encola el cambio**, como cualquier escritura
    ([17 §5](../17-resiliencia-offline-y-cache.md#5-escrituras-sin-conexión-la-cola)).
+8. **Dos dispositivos que cambian el mismo ajuste: gana el último que llega a la API.** Es un sí o
+   un no de la propia persona, y no hay nada que fusionar. La respuesta trae el valor guardado, y el
+   otro dispositivo lo ve al abrir «Mis ajustes» o al pedir el siguiente formulario.
+9. **La API nunca toma el `usuario_id` de la petición**: lo pone la identidad de la sesión. Sin
+   identidad la base no lee ni escribe ninguna fila, y una persona desactivada conserva su fila,
+   que nadie más puede leer.
 
 ## Justificación
 
@@ -58,8 +65,8 @@ de claves deja agregar el siguiente ajuste sin tocar `usuarios`.
   siguiente ajuste es una clave más.
 - **Negativas:** cada descriptor de un formulario con búsqueda lee un ajuste; hay una ruta de
   escritura más que cuidar.
-- **A vigilar:** que el valor por omisión encendido no sorprenda. Si sorprende, cambiarlo es cambiar
-  un valor en la API, no una migración.
+- **A vigilar:** cuántas personas lo encienden. Si conviene que venga encendido, cambiarlo es
+  cambiar un valor en la API, no una migración.
 
 ## Referencias
 

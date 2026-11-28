@@ -923,7 +923,7 @@ interruptor **Ver como Operación**, que se explica en [§5.6](#56-vista-previa-
 
 **«Mis ajustes» abre un panel lateral, como «Acerca de»**, con lo que cambia cómo le funciona la
 aplicación a quien tiene la sesión, y a nadie más ([ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md), [RF-106](03-requisitos-y-bdd.md#rf-106)). Arranca con un solo
-interruptor, **Búsqueda rápida**, encendido, y debajo una línea que dice qué hace: «Con dos o más
+interruptor, **Búsqueda rápida**, apagado hasta que la persona lo encienda, y debajo una línea que dice qué hace: «Con dos o más
 palabras basta el comienzo de cada una: "c g" encuentra a Carlos Garzón». Qué ajustes hay y cuánto
 vale cada uno lo dice la API; el panel pinta lo que le llega. El cambio se guarda al tocar el
 interruptor, sin botón de guardar, y sin señal se encola como cualquier escritura. No es la

@@ -2139,6 +2139,17 @@ a `anon`.
 Las tomó quien construyó, no quien dirige el proyecto. Ninguna contradice a los documentos: son
 huecos que los documentos no cubrían y que el código tuvo que llenar para poder existir.
 
+**De la 12.1, la búsqueda rápida y los ajustes por persona:**
+
+- [ ] **Dos dispositivos que cambian el mismo ajuste: gana el último que llega a la API**
+      ([ADR-081](docs/adr/ADR-081-los-ajustes-son-de-la-persona.md) decisión 8). Quien dirige pidió probar la concurrencia, pero no dijo qué tenía que
+      pasar. Se eligió lo mínimo porque es un sí o un no de la propia persona y no hay nada que
+      fusionar. **Si se quiere avisar del choque**, hace falta comparar `actualizado_en` y un código
+- [ ] **Lo que no es letra ni número cuenta como espacio al buscar.** El pedido nombraba los signos
+      como caso de prueba sin decir qué hacer con ellos. Así ninguno llega a la consulta como
+      operador, y «c&g» busca como «c g». **Si se prefiere que un signo invalide el texto**, se
+      cambia en `TextoDeBusqueda` y en el [ADR-080](docs/adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)
+
 **De la 11.4, el privilegio del tamaño del uso:**
 
 - [ ] **La política de `UPDATE` de `cuentas` quedó sin quien la use.** Al medir qué escribe cada

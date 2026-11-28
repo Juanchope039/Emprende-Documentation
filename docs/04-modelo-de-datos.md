@@ -1483,8 +1483,13 @@ aplicación a una persona, y nadie más tiene por qué leerlo ni cambiarlo. La t
 comprobación en `verificar-base.sql` y la ve fallar quitando la política.
 
 **Una fila por persona y ajuste, y la ausencia es el valor por omisión.** El valor por omisión vive
-en la API, junto a la lista de claves: la búsqueda rápida viene encendida. Por eso la tabla nace
+en la API, junto a la lista de claves: la búsqueda rápida viene apagada. Por eso la tabla nace
 vacía y no lleva semilla.
+
+**Lo que la tarea [12.2](08-plan-de-desarrollo.md#tarea-12-2) tiene que ver fallar**, con dos sesiones reales: que una persona no lee la
+fila de otra (cero filas) ni la cambia (`42501`), que sin identidad no se lee ni se escribe nada,
+que una clave fuera de la lista choca con el CHECK (`23514`), y que la fila de una persona
+desactivada sigue sin verse desde otra sesión.
 
 **La clave sale de una lista cerrada**, `ajustes_de_usuario_clave_valida`, y un ajuste nuevo es tirar
 y volver a crear ese CHECK con el mismo nombre. El `valor` es booleano mientras todos los ajustes lo

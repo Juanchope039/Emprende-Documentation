@@ -150,7 +150,7 @@
             "type" : "string"
           },
           "valor" : {
-            "description" : "Si está encendido. Sin fila en la base, el valor por omisión del ajuste: la búsqueda rápida viene encendida",
+            "description" : "Si está encendido. Sin fila en la base, el valor por omisión del ajuste: la búsqueda rápida viene apagada",
             "type" : "boolean"
           }
         },
@@ -755,7 +755,7 @@
         "type" : "object"
       },
       "ConsultaDeBusqueda" : {
-        "description" : "El cuerpo de una búsqueda (ADR-080). La API recorta el texto —fuera los espacios de los bordes, y varios seguidos cuentan como uno— y con eso decide el modo",
+        "description" : "El cuerpo de una búsqueda (ADR-080). La API recorta el texto —lo que no es letra ni número cuenta como espacio, fuera los espacios de los bordes, y varios seguidos cuentan como uno— y con eso decide el modo",
         "properties" : {
           "limite" : {
             "description" : "Cuántos resultados, de 1 a 20. Sin él, 20",
@@ -765,7 +765,7 @@
             "type" : "integer"
           },
           "texto" : {
-            "description" : "Lo que escribió la persona. Con dos palabras o más y 3 caracteres contando el espacio, filtrado rápido: cada palabra es el comienzo de una palabra del nombre. Con una sola palabra de 3 letras o más, buscador simple. Por debajo de eso responde 42200 con data.errores",
+            "description" : "Lo que escribió la persona. Con dos palabras o más, 3 caracteres contando el espacio y el filtrado rápido encendido en «Mis ajustes», filtrado rápido: cada palabra es el comienzo de una palabra del nombre. Si no, buscador simple: una palabra de 3 letras o más, o el texto entero como comienzo del nombre. Por debajo de eso responde 42200 con data.errores",
             "type" : "string"
           }
         },

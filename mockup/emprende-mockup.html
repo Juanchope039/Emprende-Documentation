@@ -1070,7 +1070,7 @@ tbody tr.fila-detalle:hover{background:none}
           <!-- La lista, la etiqueta y la descripción las manda la API con
                POST /api/v0/consultas/mis-ajustes; el front no conoce ninguna clave. -->
           <button type="button" class="interruptor" id="aj-busqueda-rapida" role="switch"
-                  aria-checked="true" style="margin-left:0">
+                  aria-checked="false" style="margin-left:0">
             <span class="luz" aria-hidden="true"></span>Búsqueda rápida
           </button>
           <p class="porque">Con dos palabras o más basta el comienzo de cada una: «c g» encuentra a
@@ -3214,10 +3214,12 @@ function pintarAmbiente(){
 /* En la app esto lo decide la API: el mockup la imita para que se vea cómo responde. Recorta
    los bordes, cuenta varios espacios como uno y dice el modo; el front de verdad solo aplica el
    mínimo que le llega en el descriptor y pinta lo que vuelva. */
-var busquedaRapida = true;
+var busquedaRapida = false;   /* viene apagada (ADR-081): la enciende quien la quiere */
 
 function sinTildes(t){
-  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /* Lo que no es letra ni número cuenta como espacio: «c&g» busca como «c g». */
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9\u00f1\s]/g, ' ');
 }
 
 function buscarEn(lista, texto){

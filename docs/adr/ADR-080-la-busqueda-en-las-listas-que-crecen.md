@@ -31,8 +31,9 @@ mínimo 3 caracteres contando el espacio.
 
 ## Decisión
 
-1. **Hay dos modos, y los decide el texto**, después de recortarlo: fuera los espacios de los
-   bordes, y varios seguidos cuentan como uno.
+1. **Hay dos modos, y los decide el texto**, después de recortarlo: lo que no es letra ni número
+   cuenta como espacio, fuera los espacios de los bordes, y varios seguidos cuentan como uno. Así
+   un signo nunca llega a la consulta como operador: «c&g» se busca como «c g».
    - **El filtrado rápido**: dos palabras o más, y mínimo 3 caracteres contando el espacio. Cada
      palabra tiene que ser el comienzo de alguna palabra del registro, en cualquier orden, sin
      tildes ni mayúsculas. «c g» y «ca gar» encuentran a «Carlos Garzón».
@@ -56,7 +57,9 @@ mínimo 3 caracteres contando el espacio.
    aguanta miles de filas.
 7. **Sin señal, el campo vuelve al desplegable con lo que hay en la caché**
    ([17 §4](../17-resiliencia-offline-y-cache.md#4-lecturas-sin-conexión)), y lo dice. Repetir la regla en el front para buscar sin red es lo que
-   prohíbe el [ADR-018](ADR-018-front-sin-decisiones.md).
+   prohíbe el [ADR-018](ADR-018-front-sin-decisiones.md). **La caché sugiere y no decide**: lo que se elige de ella puede estar anulado,
+   inactivo o cambiado, así que la escritura que lo usa lo vuelve a validar en la API y en la base
+   al llegar, como cualquier otra.
 8. **Entran primero clientes y productos**, que son las listas para elegir. Los listados de pedidos,
    cotizaciones y el libro se buscan después, con este mismo molde.
 

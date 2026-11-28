@@ -992,15 +992,29 @@ y productos; los listados de pedidos, cotizaciones y el libro se buscan después
 | # | Tarea | Dónde | Depende de | Días |
 |---|---|---|---|---:|
 | <a id="tarea-12-1"></a>12.1 | **La especificación decide** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md), [ADR-081](adr/ADR-081-los-ajustes-son-de-la-persona.md), [ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md)): los tres ADR, [RF-105](03-requisitos-y-bdd.md#rf-105) y [RF-106](03-requisitos-y-bdd.md#rf-106) con sus escenarios, la tabla `ajustes_de_usuario` en el 04, el buscador y el panel «Mis ajustes» en el 10 y en el mockup, y en el contrato las rutas de búsqueda de clientes y productos, las de los ajustes y el `busqueda` del descriptor, con sus códigos | Contrato | 11.5 | 2 |
-| <a id="tarea-12-2"></a>12.2 | **La base normaliza, indexa y guarda los ajustes**: `unaccent`, `fn_normalizar` inmutable con el molde de toda función, los índices GIN parciales sobre el `tsvector` del nombre normalizado y el B-tree de prefijos en clientes y productos, `(cliente_id, fecha_pedido DESC)` en pedidos, y la tabla `ajustes_de_usuario` con «solo la propia fila», su auditoría y su concesión. Con su bloque en `verificar-base.sql` y la prueba en negativo | Base | 11.4, 12.1 | 1,5 |
-| <a id="tarea-12-3"></a>12.3 | **La API busca y lee los ajustes**: `TextoDeBusqueda` en el dominio, que recorta el texto y dice el modo; `buscar` en los repositorios de clientes y productos, con parámetros; `BuscarClientes`, `BuscarProductos`, `ConsultarMisAjustes` y `CambiarAjuste`; el `busqueda` del descriptor con el ajuste leído, y la exención del [ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md) en el filtro | API | 11.5, 12.2 | 2,5 |
-| <a id="tarea-12-4"></a>12.4 | **El front pinta el buscador y «Mis ajustes»**: un solo `CampoDeBusqueda` con 300 ms de espera, que descarta respuestas viejas y solo pregunta cuando el texto cumple lo que dice el descriptor; lo usan el formulario descrito, los renglones del pedido y del cotizador y el filtro de pedidos. Sin señal vuelve al desplegable con la caché, y lo dice | Front | 12.3 | 2,5 |
+| <a id="tarea-12-2"></a>12.2 | **La base normaliza, indexa y guarda los ajustes**: `unaccent`, `fn_normalizar` inmutable con el molde de toda función, los índices GIN parciales sobre el `tsvector` del nombre normalizado y el B-tree de prefijos en clientes y productos, `(cliente_id, fecha_pedido DESC)` en pedidos, y la tabla `ajustes_de_usuario` con «solo la propia fila», su auditoría y su concesión. Con su bloque en `verificar-base.sql`, con dos sesiones reales y su prueba en negativo: otra persona, sin identidad, clave fuera de la lista y persona desactivada (S12-V01) | Base | 11.4, 12.1 | 1,5 |
+| <a id="tarea-12-3"></a>12.3 | **La API busca y lee los ajustes**: `TextoDeBusqueda` en el dominio, que recorta el texto y dice el modo; `buscar` en los repositorios de clientes y productos, con parámetros; `BuscarClientes`, `BuscarProductos`, `ConsultarMisAjustes` y `CambiarAjuste`; el `busqueda` del descriptor con el ajuste leído, y la exención del [ADR-082](adr/ADR-082-una-busqueda-no-se-guarda-como-peticion-idempotente.md) en el filtro. Con pruebas de integración contra PostgreSQL para los BDD-105 y BDD-106, una búsqueda que no deja fila de idempotencia, dos cambios simultáneos del mismo ajuste y un pedido con un cliente elegido de la caché y anulado después | API | 11.5, 12.2 | 2,5 |
+| <a id="tarea-12-4"></a>12.4 | **El front pinta el buscador y «Mis ajustes»**: un solo `CampoDeBusqueda` con 300 ms de espera, que descarta respuestas viejas y solo pregunta cuando el texto cumple lo que dice el descriptor; lo usan el formulario descrito, los renglones del pedido y del cotizador y el filtro de pedidos. Sin señal vuelve al desplegable con la caché, y lo dice. Con pruebas de pérdida y vuelta de la señal: el campo cambia de modo y la cola envía lo encolado | Front | 12.3 | 2,5 |
 | <a id="tarea-12-5"></a>12.5 | **El volumen, medido**: con el generador a 10.000 y 100.000 clientes y productos, `EXPLAIN (ANALYZE, BUFFERS)` antes y después de cada índice, el tiempo de la consulta y el de la escritura, en el 16. El índice que no se justifique se quita | Base | 12.2 | 1 |
 
 **Terminado cuando** — «c g» encuentra a Carlos Garzón entre 10.000 clientes al tomar un pedido,
 «cam» encuentra la camiseta en un renglón, cada persona enciende o apaga el filtrado rápido en «Mis
 ajustes» sin poder tocar el de otra, buscar no deja fila de idempotencia, y cada índice tiene su
 medición.
+
+El sprint no se cierra sin esta evidencia, que pidió quien dirige el 2026-11-28. Son criterios de
+aceptación de los ADR que ya están, no decisiones nuevas:
+
+| ID | Qué se demuestra | Dónde | Prioridad |
+|---|---|---|---|
+| S12-V01 | Una persona no lee ni cambia los ajustes de otra, y sin identidad no hay ajustes, con dos sesiones reales | 12.2 y 12.3 | Crítica |
+| S12-V02 | La búsqueda contra PostgreSQL de verdad, no contra un doble | 12.3 | Alta |
+| S12-V03 | Tildes, espacios repetidos, signos, una letra y tres palabras o más: los BDD-105 | 12.3 | Alta |
+| S12-V04 | El rendimiento con 10.000 y 100.000 filas, con `EXPLAIN (ANALYZE, BUFFERS)` que use los índices | 12.5 | Alta |
+| S12-V05 | El ajuste sobrevive a cerrar sesión y sigue a la persona en otro equipo | 12.3 | Alta |
+| S12-V06 | Dos dispositivos que cambian el mismo ajuste: gana el último | 12.3 | Media |
+| S12-V07 | Sin señal y al volver: el desplegable con la caché, la cola y la validación de lo elegido | 12.4 | Alta |
+| S12-V08 | El contrato 0.38.0 contra la API que corre: [C-04](12-pruebas-y-calidad.md#c-04) y una prueba [T-02](12-pruebas-y-calidad.md#t-02) por ruta | 12.3 | Alta |
 
 ---
 

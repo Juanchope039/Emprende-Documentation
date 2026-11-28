@@ -445,13 +445,25 @@ Formato Gherkin tabulado. Cada escenario se convierte en una prueba automática.
 
 | ID | Escenario | Dado | Cuando | Entonces |
 |---|---|---|---|---|
-| <a id="bdd-105-1"></a>BDD-105-1 | Dos letras sueltas encuentran a la persona | El cliente «Carlos Garzón» entre 10.000 | Escribo «c g» en el campo Cliente del pedido | Carlos Garzón aparece en la lista, entre como máximo 20 resultados |
-| <a id="bdd-105-2"></a>BDD-105-2 | Las tildes no importan | El mismo cliente | Escribo «ca garzon» | Carlos Garzón aparece, aunque su apellido lleve tilde |
-| <a id="bdd-105-3"></a>BDD-105-3 | Sin espacio no hay filtrado rápido | El mismo cliente | Escribo «cg» | No se busca nada todavía, y la lista se queda como estaba |
+| <a id="bdd-105-1"></a>BDD-105-1 | Dos letras sueltas encuentran a la persona | El cliente «Carlos Garzón» entre 10.000, y mi «Búsqueda rápida» encendida | Escribo «c g» en el campo Cliente del pedido | Carlos Garzón aparece en la lista, entre como máximo 20 resultados |
+| <a id="bdd-105-2"></a>BDD-105-2 | Las tildes no importan | El mismo cliente, y mi «Búsqueda rápida» encendida | Escribo «ca garzon» | Carlos Garzón aparece, aunque su apellido lleve tilde |
+| <a id="bdd-105-3"></a>BDD-105-3 | Sin espacio no hay filtrado rápido | El mismo cliente, y mi «Búsqueda rápida» encendida | Escribo «cg» | No se busca nada todavía, y la lista se queda como estaba |
 | <a id="bdd-105-4"></a>BDD-105-4 | Una sola palabra usa el buscador simple | El producto «Camiseta estampada» | Escribo «cam» en un renglón del pedido | La camiseta aparece; con «ca» todavía no se busca |
-| <a id="bdd-105-5"></a>BDD-105-5 | Lo anulado no se encuentra | Un cliente anulado que se llamaba «Carla Gómez» | Escribo «ca go» | No aparece |
-| <a id="bdd-106-1"></a>BDD-106-1 | Apagar el filtrado rápido deja el buscador simple | Mi ajuste «Búsqueda rápida» apagado | Escribo «c g» y después «garzon» | «c g» no busca, y «garzon» sí encuentra a Carlos Garzón |
-| <a id="bdd-106-2"></a>BDD-106-2 | El ajuste es de cada persona | Otra persona con su ajuste apagado | Intento leer o cambiar su ajuste con mi sesión | La base de datos rechaza la operación, no solo la pantalla |
+| <a id="bdd-105-5"></a>BDD-105-5 | Lo anulado no se encuentra | Un cliente anulado que se llamaba «Carla Gómez», y mi «Búsqueda rápida» encendida | Escribo «ca go» | No aparece |
+| <a id="bdd-105-6"></a>BDD-105-6 | Una letra y una palabra larga | El mismo cliente, y mi «Búsqueda rápida» encendida | Escribo «c garzon» | Carlos Garzón aparece |
+| <a id="bdd-105-7"></a>BDD-105-7 | Tres palabras o más | «Carlos Garzón Ruiz» y «Carlos Garzón Peña», y mi «Búsqueda rápida» encendida | Escribo «c g r» | Aparece «Carlos Garzón Ruiz» y no «Carlos Garzón Peña»: cada palabra tiene que estar |
+| <a id="bdd-105-8"></a>BDD-105-8 | Los espacios repetidos y los de los bordes no cuentan | El mismo cliente, y mi «Búsqueda rápida» encendida | Escribo «  c    g  » | El resultado es el mismo que con «c g» |
+| <a id="bdd-105-9"></a>BDD-105-9 | Un espacio al final no hace una segunda palabra | El mismo cliente | Escribo «ca » | No se busca: es una sola palabra de 2 letras |
+| <a id="bdd-105-10"></a>BDD-105-10 | Los signos no son órdenes | El mismo cliente, y mi «Búsqueda rápida» encendida | Escribo «c&g», «c:* \| g» y «%_» | Los signos cuentan como espacio: los dos primeros buscan como «c g», el tercero no busca, y ninguno responde un error del servidor |
+| <a id="bdd-105-11"></a>BDD-105-11 | La caché sugiere, la API decide | Sin señal, elijo de la caché un cliente que otra persona anuló después | Vuelve la señal y la cola envía el pedido | La API lo rechaza con `42232` sobre `clienteId`, que dice que el cliente no existe o está anulado |
+| <a id="bdd-106-1"></a>BDD-106-1 | Sin ajuste guardado, el filtrado rápido está apagado | Nunca he abierto «Mis ajustes» | Escribo «c g» y después «garzon» | «c g» no busca, y «garzon» sí encuentra a Carlos Garzón |
+| <a id="bdd-106-2"></a>BDD-106-2 | Nadie lee ni cambia el ajuste de otra persona | Otra persona con su ajuste guardado | Con mi sesión intento leerlo, y después cambiarlo | La lectura no me devuelve ninguna fila suya, y el cambio lo rechaza la base con `42501`, no la pantalla |
+| <a id="bdd-106-3"></a>BDD-106-3 | Encenderlo cambia la búsqueda en el acto | Mi ajuste apagado | Lo enciendo en «Mis ajustes» y escribo «c g» | Carlos Garzón aparece, sin volver a entrar |
+| <a id="bdd-106-4"></a>BDD-106-4 | Sin identidad no hay ajustes | Una petición a la base sin sesión | Intenta leer o escribir un ajuste | La base la rechaza con `42501` |
+| <a id="bdd-106-5"></a>BDD-106-5 | Una clave que no existe no deja rastro | Mi sesión | Pido cambiar `tema_oscuro` | La API responde `404` con `40400`, y la base queda como estaba; si la escritura llegara a la base, la rechazaría el CHECK `ajustes_de_usuario_clave_valida` |
+| <a id="bdd-106-6"></a>BDD-106-6 | Desactivar a una persona no expone sus ajustes | Una persona desactivada, con su ajuste guardado | Gerencia y Operación consultan los ajustes | Ninguna sesión los ve; si la reactivan, los suyos vuelven como estaban |
+| <a id="bdd-106-7"></a>BDD-106-7 | El ajuste sigue a la persona | Enciendo el filtrado rápido en un computador | Cierro sesión y entro desde otro | Sigue encendido |
+| <a id="bdd-106-8"></a>BDD-106-8 | Dos dispositivos a la vez | Mi sesión abierta en el celular y en el computador | Lo enciendo en uno y lo apago en el otro casi al mismo tiempo | Queda el último cambio que llegó a la API, y el otro dispositivo lo enseña al abrir «Mis ajustes» o el siguiente formulario |
 
 ## 5. Matriz de trazabilidad
 
@@ -474,7 +486,7 @@ Sin huérfanos en ninguna dirección.
 | [RF-98](#rf-98) … [RF-101](#rf-101) | — | [BDD-98-*](#bdd-98-1), [BDD-100-1](#bdd-100-1), [BDD-101-1](#bdd-101-1) | Todas (pie de la barra lateral y franja) · «Acerca de» | `schema_version` |
 | [RF-102](#rf-102) · [RF-103](#rf-103) | — | [BDD-RNF-28-1](#bdd-rnf-28-1) | Todas (formularios y navegación) | — · los dicta la API |
 | [RF-104](#rf-104) | — | [BDD-104-*](#bdd-104-1) | 3 · Movimientos | `presentacion_tipos` |
-| [RF-105](#rf-105) · [RF-106](#rf-106) | [CU-05](02-casos-de-uso.md#cu-05) | [BDD-105-1](#bdd-105-1) … [BDD-105-5](#bdd-105-5), [BDD-106-1](#bdd-106-1), [BDD-106-2](#bdd-106-2) | 2 · Pedidos · 8 · Cotizador · «Mis ajustes» | `clientes`, `productos`, `ajustes_de_usuario` |
+| [RF-105](#rf-105) · [RF-106](#rf-106) | [CU-05](02-casos-de-uso.md#cu-05) | [BDD-105-1](#bdd-105-1) … [BDD-105-11](#bdd-105-11), [BDD-106-1](#bdd-106-1) … [BDD-106-8](#bdd-106-8) | 2 · Pedidos · 8 · Cotizador · «Mis ajustes» | `clientes`, `productos`, `ajustes_de_usuario` |
 | [RNF-26](#rnf-26) … [RNF-31](#rnf-31) | — | [BDD-RNF-27-1](#bdd-rnf-27-1), [BDD-RNF-28-1](#bdd-rnf-28-1), [BDD-RNF-29-1](#bdd-rnf-29-1) | Todas (sobre de respuesta y cola local) | `peticiones_idempotentes` |
 
 > **La última fila es de requisitos no funcionales, y es la única.** Se incluye porque los tres
@@ -482,7 +494,7 @@ Sin huérfanos en ninguna dirección.
 > que esta sección promete que no pasa.
 
 **Cobertura:** 106 requisitos funcionales · 31 no funcionales · 19 reglas de negocio ·
-37 casos de uso · 76 escenarios BDD · 11 pantallas.
+37 casos de uso · 88 escenarios BDD · 11 pantallas.
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
 **🔗 Referenciado desde:** [02](02-casos-de-uso.md "02 · Casos de uso") · [04](04-modelo-de-datos.md "04 · Modelo de datos") · [05](05-reglas-financieras.md "05 · Reglas financieras y KPIs") · [06](06-nomina-y-capacidad-de-pago.md "06 · Nómina y capacidad de pago") · [07](07-arquitectura.md "07 · Arquitectura técnica") · [08](08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [09](09-plan-de-implantacion.md "09 · Plan de implantación") · [10](10-ux-y-mockups.md "10 · Diseño de experiencia y mockups") · [12](12-pruebas-y-calidad.md "12 · Pruebas y calidad") · [13](13-respaldo-y-exportacion.md "13 · Respaldo y exportación") · [16](16-base-de-datos-y-snapshots.md "16 · Base de datos: snapshots y datos de prueba") · [19](19-ambientes-y-entrega.md "19 · Ambientes, versionado y entrega") · [20](20-contrato-de-api.md "20 · Contrato de la API") · [21](21-trabajo-en-paralelo.md "21 · Trabajo en paralelo") · [22](22-documentacion.md "22 · Documentación: versiones, estados y referencias") · [23](23-diagramas-de-casos-de-uso.md "23 · Diagramas de los casos de uso") · [Contrato](../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-010](adr/ADR-010-almacenamiento-contrasenas.md "ADR-010 · Almacenamiento de contraseñas: hashing delegado con salt por usuario") · [ADR-016](adr/ADR-016-flutter-web-pwa.md "ADR-016 · Flutter Web instalable como PWA") · [ADR-027](adr/ADR-027-documentacion-versionada.md "ADR-027 · La documentación se versiona, se fecha y se enlaza, y la integración continua lo verifica") · [ADR-032](adr/ADR-032-railway-en-dev-ahora.md "ADR-032 · Railway aloja dev desde ahora, y los otros tres ambientes siguen al final") · [ADR-033](adr/ADR-033-service-role-solo-en-auth.md "ADR-033 · La clave de servicio entra, pero solo para crear identidades") · [ADR-047](adr/ADR-047-el-respaldo-y-la-auditoria-entran-al-plan.md "ADR-047 · El respaldo con manifiesto y la auditoría completa entran al Sprint 8") · [ADR-052](adr/ADR-052-la-entrega-del-release-a-prod.md "ADR-052 · La entrega del release a prod va a un repositorio espejo del taller, la dispara una persona y no recompila nada") · [CLAUDE](../CLAUDE.md "CLAUDE.md")

@@ -421,13 +421,16 @@ La respuesta trae `modo`, `resultados` y `hayMas`. **El modo lo decide la API**,
 
 | Texto, ya recortado | Modo | Qué encuentra |
 |---|---|---|
-| Dos palabras o más, y 3 caracteres o más contando el espacio: «c g», «ca gar» | `rapido` | Cada palabra es el comienzo de alguna palabra del registro, en cualquier orden, sin tildes ni mayúsculas |
+| Dos palabras o más, y 3 caracteres o más contando el espacio, con el filtrado rápido encendido en «Mis ajustes»: «c g», «ca gar» | `rapido` | Cada palabra es el comienzo de alguna palabra del registro, en cualquier orden, sin tildes ni mayúsculas |
 | Una sola palabra de 3 letras o más: «garzon» | `simple` | La palabra es el comienzo de alguna palabra del registro |
-| Dos palabras o más, con el filtrado rápido apagado en «Mis ajustes»: «carlos gar» | `simple` | El texto entero es el comienzo del nombre, y su primera palabra necesita 3 letras: «c g» responde como la fila de abajo |
+| Dos palabras o más, con el filtrado rápido apagado, que es como viene: «carlos gar» | `simple` | El texto entero es el comienzo del nombre, y su primera palabra necesita 3 letras: «c g» responde como la fila de abajo |
 | Menos de 3 caracteres: «cg», «ca» | — | Nada: responde `422` con `42200` y el aviso en `data.errores` |
 
-- **Recortar es quitar los espacios de los bordes y contar varios seguidos como uno.** El front lo
-  hace igual para no preguntar de más, pero la API lo vuelve a hacer y es la que juzga.
+- **Recortar es contar como espacio lo que no es letra ni número, quitar los espacios de los bordes
+  y contar varios seguidos como uno.** «c&g» busca como «c g». El front recorta igual para no
+  preguntar de más, pero la API lo vuelve a hacer y es la que juzga.
+- **Lo que se elige de la caché sin señal es una sugerencia**: la escritura que lo usa se vuelve a
+  validar al llegar: un cliente anulado responde `42232` sobre `clienteId`, como hoy.
 - **Llegan como máximo 20**, y `hayMas` dice si quedaron otros: primero lo que coincide en orden
   desde la primera palabra, después lo demás por nombre. Lo anulado no sale.
 - **El front espera 300 ms entre teclas** y descarta la respuesta de un texto que ya cambió.
