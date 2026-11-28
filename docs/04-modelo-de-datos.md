@@ -1520,7 +1520,11 @@ CREATE OR REPLACE FUNCTION fn_normalizar(texto TEXT)
   RETURNS TEXT
   LANGUAGE sql IMMUTABLE PARALLEL SAFE
   SECURITY DEFINER SET search_path = public, pg_temp
-AS $$ SELECT lower(extensions.unaccent('extensions.unaccent'::regdictionary, texto)) $$;
+AS $$
+  SELECT btrim(regexp_replace(
+           lower(extensions.unaccent('extensions.unaccent'::regdictionary, texto)),
+           '[^a-z0-9]+', ' ', 'g'))
+$$;
 
 CREATE INDEX idx_clientes_busqueda ON clientes
   USING gin (to_tsvector('simple', fn_normalizar(nombre))) WHERE anulado_en IS NULL;
@@ -1536,18 +1540,30 @@ CREATE INDEX idx_pedidos_cliente ON pedidos
   (cliente_id, fecha_pedido DESC) WHERE anulado_en IS NULL;
 ```
 
-**`unaccent` no es `IMMUTABLE`, y sin eso no entra en un índice** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)). Con el diccionario
-nombrado en la llamada, el resultado ya no depende del `search_path`, y la función que lo envuelve
-se puede declarar inmutable. Lleva el molde de toda función, con su `REVOKE` y su `GRANT`.
+**`fn_normalizar` es la definición canónica de lo que la búsqueda compara** ([ADR-080](adr/ADR-080-la-busqueda-en-las-listas-que-crecen.md)): quita
+tildes y mayúsculas, vuelve espacio todo lo que no sea letra o número, junta los espacios y recorta
+los bordes. «  Col&San  » queda «col san». La API arma la consulta con lo que ella devuelve, así que
+el índice y la pregunta no pueden normalizar distinto. Lleva el molde de toda función.
 
-**El GIN atiende el filtrado rápido** con prefijos (`c:* & g:*`), que sirven con palabras de una
-letra. **El B-tree de prefijos atiende el buscador simple** y deja ordenar primero lo que empieza
-igual. Los dos son parciales: lo anulado no se busca, y un producto inactivo tampoco se ofrece.
+**`unaccent` es `STABLE`, y declararla inmutable es una promesa.** Con el diccionario nombrado en la
+llamada ya no depende del `search_path`, pero sí de las reglas del diccionario, que trae la imagen
+de PostgreSQL. Si esas reglas cambian, la migración que lo trae reconstruye los índices de aquí con
+`REINDEX`, y el bloque 12.2 de `verificar-base.sql` lo vigila con sus ejemplos en cada ambiente.
+
+**La clase `[^a-z0-9]` va escrita a mano y después de `unaccent` y `lower`**, no con `[:alnum:]`,
+que depende del locale de cada base. Una letra que el diccionario no conoce queda como espacio.
+
+**El GIN atiende los dos modos**: el filtrado rápido (`c:* & g:*`) y el buscador simple (`mar:*`),
+porque los dos piden el comienzo de alguna palabra, no del nombre. **El B-tree de prefijos solo
+sirve para ordenar primero lo que empieza igual**, y es el primero en salir si su medición no lo
+justifica. Los dos son parciales: lo anulado no se busca, y un producto inactivo no se ofrece.
 
 **El de `pedidos` es para el filtro por cliente de la lista**, que hoy recorre la tabla.
 
 **Cada índice se queda solo si su medición lo justifica** (tarea [12.5](08-plan-de-desarrollo.md#tarea-12-5)): el `EXPLAIN (ANALYZE,
-BUFFERS)` a 10.000 y 100.000 filas, antes y después, queda en el 16.
+BUFFERS)` a 10.000 y 100.000 filas, antes y después, queda en el 16. Que el plan use un índice no
+basta: tiene que bajar el tiempo, y lo que cueste en cada inserción y actualización entra en la
+cuenta.
 
 ---
 
