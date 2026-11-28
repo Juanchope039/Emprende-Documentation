@@ -57,5 +57,5 @@ qué filas se ven. Separar las dos cosas deja la segunda intacta.
 ---
 
 <!-- generado:referenciado-desde · no editar a mano: lo escribe scripts/docs/documentar.mjs -->
-**🔗 Referenciado desde:** [08](../08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [20](../20-contrato-de-api.md "20 · Contrato de la API") · [Contrato](../../contrato/README.md "Contrato de la API · v0.38.0") · [ADR-020](ADR-020-idempotencia.md "ADR-020 · Idempotencia obligatoria en toda escritura") · [ADR-080](ADR-080-la-busqueda-en-las-listas-que-crecen.md "ADR-080 · Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras")
+**🔗 Referenciado desde:** [08](../08-plan-de-desarrollo.md "08 · Plan de desarrollo") · [20](../20-contrato-de-api.md "20 · Contrato de la API") · [Contrato](../../contrato/README.md "Contrato de la API · v0.38.1") · [ADR-020](ADR-020-idempotencia.md "ADR-020 · Idempotencia obligatoria en toda escritura") · [ADR-080](ADR-080-la-busqueda-en-las-listas-que-crecen.md "ADR-080 · Las listas que crecen se buscan en la base, con un filtrado rápido por prefijos de varias palabras")
 <!-- /generado:referenciado-desde -->
